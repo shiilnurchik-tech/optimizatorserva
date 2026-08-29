@@ -1,0 +1,34 @@
+# Оптимизированные настройки bukkit.yml
+settings:
+  allow-end: true
+  warn-on-overload: false
+  permissions-file: permissions.yml
+  update-folder: update
+  plugin-profiling: false
+  connection-throttle: 4000
+  query-plugins: true
+  deprecated-verbose: default
+  shutdown-message: Сервер перезагружается...
+  minimum-api: none
+
+spawn-limits:
+  monsters: 45
+  animals: 10
+  water-animals: 3
+  water-ambient: 4
+  water-underground-creature: 3
+  axolotls: 3
+  ambient: 1
+
+chunk-gc:
+  period-in-ticks: 400
+
+ticks-per:
+  animal-spawns: 400
+  monster-spawns: 10
+  water-spawns: 200
+  water-ambient-spawns: 200
+  water-underground-creature-spawns: 200
+  axolotl-spawns: 200
+  ambient-spawns: 200
+  autosave: 6000

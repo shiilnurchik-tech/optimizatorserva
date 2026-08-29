@@ -1,0 +1,9 @@
+name: OptimizatorServer
+version: ${project.version}
+main: ru.optimizator.server.OptimizatorPlugin
+api-version: '1.20'
+author: shiilnurchik-tech
+description: Высокопроизводительный оптимизатор сервера Minecraft (Paper/Purpur/Spigot/Folia)
+website: https://github.com/shiilnurchik-tech/optimizatorserva
+prefix: Optimizator
+open-class-loader: true

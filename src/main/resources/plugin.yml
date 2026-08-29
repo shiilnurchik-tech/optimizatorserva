@@ -1,0 +1,39 @@
+name: OptimizatorServer
+version: ${project.version}
+main: ru.optimizator.server.OptimizatorPlugin
+api-version: '1.20'
+author: shiilnurchik-tech
+description: Комплексный плагин оптимизации сервера Paper/Purpur/Spigot (RAM, TPS, Чанки, Мобы, Редстоун)
+website: https://github.com/shiilnurchik-tech/optimizatorserva
+
+commands:
+  optimizator:
+    description: Основная команда управления оптимизацией сервера
+    aliases: [opti, lagfix, optifix, tpsram]
+    permission: optimizator.admin
+    usage: /opti [status|purge|unload|gc|tps|benchmark|recommend|toggle|reload]
+
+permissions:
+  optimizator.admin:
+    description: Полный доступ ко всем функциям оптимизатора
+    default: op
+    children:
+      optimizator.command.status: true
+      optimizator.command.purge: true
+      optimizator.command.unload: true
+      optimizator.command.gc: true
+      optimizator.command.tps: true
+      optimizator.command.benchmark: true
+      optimizator.command.recommend: true
+      optimizator.command.toggle: true
+      optimizator.command.reload: true
+      optimizator.notify: true
+  optimizator.command.status:
+    description: Просмотр статуса TPS, RAM и сущностей
+    default: op
+  optimizator.command.tps:
+    description: Быстрый просмотр TPS и памяти
+    default: op
+  optimizator.notify:
+    description: Получение уведомлений о просадках TPS и нехватке RAM
+    default: op

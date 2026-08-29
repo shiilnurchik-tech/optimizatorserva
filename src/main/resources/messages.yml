@@ -1,0 +1,79 @@
+# Сообщения плагина OptimizatorServer
+# Поддерживаются цветовые коды '&' и HEX цвета '&#RRGGBB'
+
+ru:
+  prefix: "&8[&b&lOptimizator&8] &r"
+  no-permission: "&cУ вас нет прав для выполнения этой команды!"
+  only-players: "&cЭта команда доступна только игрокам!"
+  reload-success: "&aКонфигурация плагина успешно перезагружена за &e{ms} мс&a!"
+  
+  # Оповещения мониторинга
+  alert-low-tps: "&c&lВНИМАНИЕ! &7Обнаружена просадка TPS: &e{tps} &7(MSPT: &e{mspt}мс&7). Запущены оптимизирующие алгоритмы."
+  alert-high-ram: "&c&lВНИМАНИЕ! &7Высокое потребление оперативной памяти: &e{used}MB / {max}MB &c({percent}%)&7. Выполняется мягкая очистка..."
+  alert-redstone-clock: "&6&l[Редстоун] &7Обнаружена быстрая лаг-машина на координатах &e{x}, {y}, {z} &7в мире &b{world}&7. Сигнал заблокирован."
+  
+  # Статус /tps /status
+  status-header: "&b&m----------------&r &b&lСТАТУС СЕРВЕРА &b&m----------------"
+  status-tps: "&7TPS (1m, 5m, 15m): {tps_1m}&7, {tps_5m}&7, {tps_15m} &7| MSPT: {mspt}&7мс"
+  status-ram: "&7RAM: {ram_bar} &e{ram_used}MB &7/ &a{ram_max}MB &7({ram_percent}%)"
+  status-entities: "&7Сущности: &f{entities_total} &7(Мобы: &e{mobs}&7, Предметы: &e{items}&7, Снаряды: &e{projectiles}&7)"
+  status-chunks: "&7Загружено чанков: &e{chunks_total} &7| Миров: &e{worlds_total}"
+  status-distance: "&7Дистанция прорисовки: &b{view_dist} &7| Дистанция симуляции: &b{sim_dist}"
+  status-uptime: "&7Аптайм сервера: &e{uptime}"
+  status-footer: "&b&m--------------------------------------------"
+
+  # Очистка /purge
+  purge-start: "&7Выполняется принудительная очистка сущностей..."
+  purge-success: "&aОчистка завершена! Удалено &e{count} &aсущностей: &7(Предметов: &e{items}&7, Мобов: &e{mobs}&7, Снарядов: &e{projectiles}&7) за &e{ms} мс&a."
+  
+  # Выгрузка чанков /unload
+  unload-success: "&aВыгружено &e{chunks} &aнеактивных чанков в &e{worlds} &aмирах за &e{ms} мс&a!"
+  
+  # Сборщик мусора /gc
+  gc-start: "&7Запуск оптимизации оперативной памяти и сборщика мусора..."
+  gc-success: "&aОчистка памяти завершена! Освобождено: &e{freed} MB &7(Было: {before}MB -> Стало: {after}MB)."
+
+  # Модули /toggle
+  module-toggled: "&7Модуль &b{module} &7теперь &r{state}&7."
+  module-enabled: "&aВКЛЮЧЕН"
+  module-disabled: "&cВЫКЛЮЧЕН"
+  module-not-found: "&cМодуль '{module}' не найден. Доступные: {modules}"
+
+  # Бенчмарк
+  benchmark-start: "&eЗапущен экспресс-бенчмарк производительности сервера (5 секунд)..."
+  benchmark-done: "&aБенчмарк завершен! Средний TPS: {tps}, Средний MSPT: {mspt}мс, Нагрузка RAM: {ram}%, Стабильность тиков: {stability}%."
+
+en:
+  prefix: "&8[&b&lOptimizator&8] &r"
+  no-permission: "&cYou do not have permission to execute this command!"
+  only-players: "&cThis command can only be executed by players!"
+  reload-success: "&aPlugin configuration successfully reloaded in &e{ms} ms&a!"
+  
+  alert-low-tps: "&c&lWARNING! &7TPS drop detected: &e{tps} &7(MSPT: &e{mspt}ms&7). Optimization algorithms triggered."
+  alert-high-ram: "&c&lWARNING! &7High memory consumption: &e{used}MB / {max}MB &c({percent}%)&7. Performing soft memory cleanup..."
+  alert-redstone-clock: "&6&l[Redstone] &7Fast clock lag machine detected at &e{x}, {y}, {z} &7in world &b{world}&7. Signal throttled."
+  
+  status-header: "&b&m----------------&r &b&lSERVER STATUS &b&m----------------"
+  status-tps: "&7TPS (1m, 5m, 15m): {tps_1m}&7, {tps_5m}&7, {tps_15m} &7| MSPT: {mspt}&7ms"
+  status-ram: "&7RAM: {ram_bar} &e{ram_used}MB &7/ &a{ram_max}MB &7({ram_percent}%)"
+  status-entities: "&7Entities: &f{entities_total} &7(Mobs: &e{mobs}&7, Items: &e{items}&7, Projectiles: &e{projectiles}&7)"
+  status-chunks: "&7Loaded Chunks: &e{chunks_total} &7| Worlds: &e{worlds_total}"
+  status-distance: "&7View Distance: &b{view_dist} &7| Sim Distance: &b{sim_dist}"
+  status-uptime: "&7Server Uptime: &e{uptime}"
+  status-footer: "&b&m--------------------------------------------"
+
+  purge-start: "&7Performing entity purge..."
+  purge-success: "&aPurge complete! Removed &e{count} &aentities: &7(Items: &e{items}&7, Mobs: &e{mobs}&7, Projectiles: &e{projectiles}&7) in &e{ms} ms&a."
+  
+  unload-success: "&aUnloaded &e{chunks} &ainactive chunks across &e{worlds} &aworlds in &e{ms} ms&a!"
+  
+  gc-start: "&7Running memory optimization and GC..."
+  gc-success: "&aMemory cleanup complete! Freed: &e{freed} MB &7(Before: {before}MB -> After: {after}MB)."
+
+  module-toggled: "&7Module &b{module} &7is now &r{state}&7."
+  module-enabled: "&aENABLED"
+  module-disabled: "&cDISABLED"
+  module-not-found: "&cModule '{module}' not found. Available: {modules}"
+
+  benchmark-start: "&eRunning server performance benchmark (5 seconds)..."
+  benchmark-done: "&aBenchmark complete! Avg TPS: {tps}, Avg MSPT: {mspt}ms, RAM usage: {ram}%, Tick Stability: {stability}%."
