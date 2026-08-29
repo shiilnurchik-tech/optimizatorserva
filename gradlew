@@ -1,50 +1,82 @@
-#!/bin/sh
+#!/usr/bin/env bash
 
 # ==============================================================================
-# Gradle Startup Script for Linux / macOS with Self-Bootstrapping Wrapper
+# Gradle Startup Script for Linux / macOS
 # ==============================================================================
 
-# Set APP_HOME
-APP_BASE_NAME=$(basename "$0")
-APP_HOME=$(cd "$(dirname "$0")" && pwd)
+set -e
 
-# Check if Gradle is installed globally
+APP_HOME="$(cd "$(dirname "$0")" && pwd)"
+GRADLE_VERSION="8.7"
+GRADLE_DIST_NAME="gradle-${GRADLE_VERSION}-bin"
+GRADLE_DIR="$HOME/.gradle/wrapper/dists/${GRADLE_DIST_NAME}"
+
+# 1. Check if Gradle is installed globally
 if command -v gradle >/dev/null 2>&1; then
     exec gradle "$@"
 fi
 
-# Locate wrapper jar
-WRAPPER_JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
-
-# Auto-download wrapper jar if missing or empty
-if [ ! -s "$WRAPPER_JAR" ]; then
-    echo "[GradleWrapper] Downloading Gradle Wrapper..."
-    mkdir -p "$APP_HOME/gradle/wrapper"
-    
-    WRAPPER_URL="https://raw.githubusercontent.com/gradle/gradle/v8.7.0/gradle/wrapper/gradle-wrapper.jar"
-    
-    if command -v curl >/dev/null 2>&1; then
-        curl -fSL -o "$WRAPPER_JAR" "$WRAPPER_URL" 2>/dev/null
-    elif command -v wget >/dev/null 2>&1; then
-        wget -q -O "$WRAPPER_JAR" "$WRAPPER_URL" 2>/dev/null
-    elif command -v python3 >/dev/null 2>&1; then
-        python3 -c "import urllib.request; urllib.request.urlretrieve('$WRAPPER_URL', '$WRAPPER_JAR')" 2>/dev/null
-    fi
+# 2. Check if Gradle is already extracted in user dists
+if [ -f "$GRADLE_DIR/gradle-${GRADLE_VERSION}/bin/gradle" ]; then
+    chmod +x "$GRADLE_DIR/gradle-${GRADLE_VERSION}/bin/gradle" 2>/dev/null || true
+    exec "$GRADLE_DIR/gradle-${GRADLE_VERSION}/bin/gradle" "$@"
 fi
 
-# Determine Java command
-if [ -n "$JAVA_HOME" ] && [ -x "$JAVA_HOME/bin/java" ]; then
-    JAVACMD="$JAVA_HOME/bin/java"
+if [ -d "$GRADLE_DIR" ]; then
+    for d in "$GRADLE_DIR"/*; do
+        if [ -f "$d/gradle-${GRADLE_VERSION}/bin/gradle" ]; then
+            chmod +x "$d/gradle-${GRADLE_VERSION}/bin/gradle" 2>/dev/null || true
+            exec "$d/gradle-${GRADLE_VERSION}/bin/gradle" "$@"
+        fi
+        if [ -f "$d/bin/gradle" ]; then
+            chmod +x "$d/bin/gradle" 2>/dev/null || true
+            exec "$d/bin/gradle" "$@"
+        fi
+    done
+fi
+
+# 3. Download and extract Gradle 8.7
+echo "[OptimizatorServer] Загрузка и подготовка Gradle ${GRADLE_VERSION}..."
+mkdir -p "$GRADLE_DIR"
+ZIP_PATH="$GRADLE_DIR/gradle-${GRADLE_VERSION}-bin.zip"
+URL="https://services.gradle.org/distributions/gradle-${GRADLE_VERSION}-bin.zip"
+
+if command -v curl >/dev/null 2>&1; then
+    curl -fSL -o "$ZIP_PATH" "$URL"
+elif command -v wget >/dev/null 2>&1; then
+    wget -q -O "$ZIP_PATH" "$URL"
+elif command -v python3 >/dev/null 2>&1; then
+    python3 -c "import urllib.request; urllib.request.urlretrieve('$URL', '$ZIP_PATH')"
 else
-    JAVACMD="java"
-fi
-
-if ! command -v "$JAVACMD" >/dev/null 2>&1; then
-    echo "ERROR: Java not found. Please install Java 17 or Java 21." >&2
+    echo "ОШИБКА: Требуется curl, wget или python3 для скачивания Gradle." >&2
     exit 1
 fi
 
-CLASSPATH="$WRAPPER_JAR"
-DEFAULT_JVM_OPTS="-Xmx1024m -Dfile.encoding=UTF-8"
+if [ -f "$ZIP_PATH" ]; then
+    echo "[OptimizatorServer] Распаковка Gradle ${GRADLE_VERSION}..."
+    if command -v unzip >/dev/null 2>&1; then
+        unzip -q "$ZIP_PATH" -d "$GRADLE_DIR"
+    elif command -v python3 >/dev/null 2>&1; then
+        python3 -c "import zipfile; zipfile.ZipFile('$ZIP_PATH').extractall('$GRADLE_DIR')"
+    fi
+    rm -f "$ZIP_PATH"
+fi
 
-exec "$JAVACMD" $DEFAULT_JVM_OPTS -classpath "$CLASSPATH" org.gradle.wrapper.GradleWrapperMain "$@"
+if [ -f "$GRADLE_DIR/gradle-${GRADLE_VERSION}/bin/gradle" ]; then
+    chmod +x "$GRADLE_DIR/gradle-${GRADLE_VERSION}/bin/gradle" 2>/dev/null || true
+    exec "$GRADLE_DIR/gradle-${GRADLE_VERSION}/bin/gradle" "$@"
+fi
+
+for d in "$GRADLE_DIR"/*; do
+    if [ -f "$d/gradle-${GRADLE_VERSION}/bin/gradle" ]; then
+        chmod +x "$d/gradle-${GRADLE_VERSION}/bin/gradle" 2>/dev/null || true
+        exec "$d/gradle-${GRADLE_VERSION}/bin/gradle" "$@"
+    fi
+    if [ -f "$d/bin/gradle" ]; then
+        chmod +x "$d/bin/gradle" 2>/dev/null || true
+        exec "$d/bin/gradle" "$@"
+    fi
+done
+
+echo "ОШИБКА: Не удалось подготовить или запустить Gradle ${GRADLE_VERSION}." >&2
+exit 1
