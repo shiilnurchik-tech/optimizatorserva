@@ -15,6 +15,7 @@ repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://hub.spigotmc.org/nexus/content/repositories/snapshots/")
+    maven("https://oss.sonatype.org/content/groups/public/")
 }
 
 dependencies {
@@ -30,10 +31,25 @@ tasks {
 
     processResources {
         filteringCharset = "UTF-8"
-        val props = mapOf("version" to version)
+        val props = mapOf(
+            "version" to version,
+            "project" to mapOf("version" to version)
+        )
         inputs.properties(props)
         filesMatching(listOf("plugin.yml", "paper-plugin.yml")) {
             expand(props)
+        }
+    }
+
+    jar {
+        archiveBaseName.set("OptimizatorServer")
+        archiveClassifier.set("")
+        manifest {
+            attributes(
+                "Built-By" to "OptimizatorServer",
+                "Specification-Title" to "OptimizatorServer",
+                "Specification-Version" to project.version
+            )
         }
     }
 }

@@ -1,6 +1,7 @@
 # ⚡ OptimizatorServer — Профессиональный плагин оптимизации Paper / Purpur / Spigot
 
 [![Paper](https://img.shields.io/badge/Paper-1.18_--_1.21+-blue.svg)](https://papermc.io)
+[![Gradle](https://img.shields.io/badge/Build-Gradle_Kotlin_DSL-02303A.svg?logo=gradle)](build.gradle.kts)
 [![Java](https://img.shields.io/badge/Java-17_/_21-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -8,13 +9,32 @@
 
 ---
 
+## 🛠️ Сборка плагина через Gradle
+
+Проект полностью настроен на **Gradle (Kotlin DSL)** со встроенным Gradle Wrapper (`./gradlew`).
+
+### 🐧 Сборка на Linux / macOS:
+```bash
+./gradlew build
+```
+
+### 🪟 Сборка на Windows:
+```cmd
+gradlew.bat build
+```
+
+После завершения сборки готовый JAR-файл плагина будет сгенерирован в:
+📁 **`build/libs/OptimizatorServer-2.0.0.jar`**
+
+---
+
 ## 🚀 Все возможности и модули оптимизации
 
-### 1. 🖥️ Графическое визуальное GUI-меню (`/opti menu` или `/opti gui`)
+### 1. 🖥️ Графическое визуальное GUI-меню (`/opti menu` или `/opti gui` / `/opti`)
 * Интерактивная панель управления для администраторов прямо в игре.
-* **Живой монитор:** отображает текущий TPS, MSPT, шкалу RAM, число чанков, сущностей и аптайм.
-* **Переключатели модулей в один клик:** возможность на лету включать и выключать любые оптимизаторы со звуковым подтверждением.
-* **Быстрые действия:** кнопки мгновенной очистки предметов/мобов, выгрузки чанков, глубокой очистки памяти и поиска лагов.
+* **Живой монитор:** отображает текущий TPS, MSPT, шкалу RAM, число чанков, сущностей и аптайм (клик для мгновенного обновления).
+* **Переключатели модулей в один клик:** возможность на лету включать и выключать любые оптимизаторы со звуковым подтверждением (`Dynamic Distance`, `RAM Optimizer`, `Entity AI`, `Redstone Anti-Lag`, `TNT Throttler`, `Elytra Speed`, `Hopper Optimizer`).
+* **Быстрые действия:** кнопки быстрой очистки предметов/мобов, выгрузки чанков, глубокой очистки памяти и перехода к топу лагов.
 
 ### 2. ⏱️ Живой ActionBar HUD-монитор (`/opti hud`)
 * Персональный мониторинг в реальном времени над панелью предметов администратора.
@@ -88,22 +108,6 @@
 
 ---
 
-## 🛠️ Сборка плагина из исходного кода
-
-### Сборка через Maven:
-```bash
-mvn clean package
-```
-Готовый JAR-файл: `target/OptimizatorServer-2.0.0.jar`.
-
-### Сборка через Gradle:
-```bash
-gradle build
-```
-Готовый JAR-файл: `build/libs/OptimizatorServer-2.0.0.jar`.
-
----
-
 ## 🌟 Рекомендованный скрипт запуска (Aikar's Flags)
 
 В репозитории подготовлены готовые скрипты `start.sh` (Linux) и `start.bat` (Windows):
@@ -131,6 +135,15 @@ java -Xms4G -Xmx4G \
   -Daikars.new.flags=true \
   -jar paper.jar --nogui
 ```
+
+---
+
+## 📁 Пресеты конфигураций ядра (папка `presets/`)
+
+* `presets/server.properties` — сетевая компрессия и оптимальные дистанции.
+* `presets/paper-world-defaults.yml` — алгоритм редстоуна `ALTERNATE_CURRENT`, оптимизация тиков жителей и лимиты чанков.
+* `presets/spigot.yml` — сбалансированные `entity-activation-range` и `merge-radius`.
+* `presets/bukkit.yml` — лимиты спавна мобов и сборка мусора чанков.
 
 ---
 
