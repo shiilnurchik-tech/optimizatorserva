@@ -116,7 +116,7 @@ public class ConfigManager {
         prefix = config.getString("general.prefix", "&8[&b&lOptimizator&8] &r");
         debug = config.getBoolean("general.debug", false);
         language = config.getString("general.language", "ru");
-        checkIntervalSeconds = config.getInt("general.check-interval-seconds", 5);
+        checkIntervalSeconds = Math.max(1, config.getInt("general.check-interval-seconds", 5));
 
         // Monitoring
         monitoringEnabled = config.getBoolean("monitoring.enabled", true);
@@ -126,63 +126,70 @@ public class ConfigManager {
         highMsptThreshold = config.getDouble("monitoring.high-mspt-threshold", 48.0);
         notifyAdmins = config.getBoolean("monitoring.notify-admins", true);
         notifyConsole = config.getBoolean("monitoring.notify-console", true);
-        notificationCooldownSeconds = config.getInt("monitoring.notification-cooldown-seconds", 60);
+        notificationCooldownSeconds = Math.max(1, config.getInt("monitoring.notification-cooldown-seconds", 60));
 
         // Dynamic Distance
         dynamicDistanceEnabled = config.getBoolean("dynamic-distance.enabled", true);
-        adjustIntervalSeconds = config.getInt("dynamic-distance.adjust-interval-seconds", 10);
+        adjustIntervalSeconds = Math.max(2, config.getInt("dynamic-distance.adjust-interval-seconds", 10));
         targetTps = config.getDouble("dynamic-distance.target-tps", 19.5);
-        minViewDistance = config.getInt("dynamic-distance.view-distance.min", 4);
-        maxViewDistance = config.getInt("dynamic-distance.view-distance.max", 10);
+        minViewDistance = Math.max(2, config.getInt("dynamic-distance.view-distance.min", 4));
+        maxViewDistance = Math.max(minViewDistance, config.getInt("dynamic-distance.view-distance.max", 10));
         defaultViewDistance = config.getInt("dynamic-distance.view-distance.default", 8);
-        minSimDistance = config.getInt("dynamic-distance.simulation-distance.min", 3);
-        maxSimDistance = config.getInt("dynamic-distance.simulation-distance.max", 8);
+        minSimDistance = Math.max(2, config.getInt("dynamic-distance.simulation-distance.min", 3));
+        maxSimDistance = Math.max(minSimDistance, config.getInt("dynamic-distance.simulation-distance.max", 8));
         defaultSimDistance = config.getInt("dynamic-distance.simulation-distance.default", 6);
 
         // Memory
         memoryOptimizerEnabled = config.getBoolean("memory-optimizer.enabled", true);
-        periodicCleanupMinutes = config.getInt("memory-optimizer.periodic-cleanup-minutes", 5);
+        periodicCleanupMinutes = Math.max(1, config.getInt("memory-optimizer.periodic-cleanup-minutes", 5));
         unloadUnusedChunks = config.getBoolean("memory-optimizer.unload-unused-chunks", true);
         clearEntityCaches = config.getBoolean("memory-optimizer.clear-entity-caches", true);
         emergencyGcEnabled = config.getBoolean("memory-optimizer.emergency-gc.enabled", true);
         emergencyGcRamTriggerPercent = config.getDouble("memory-optimizer.emergency-gc.ram-trigger-percent", 92.0);
-        emergencyGcMinIntervalSeconds = config.getInt("memory-optimizer.emergency-gc.min-interval-seconds", 300);
+        emergencyGcMinIntervalSeconds = Math.max(10, config.getInt("memory-optimizer.emergency-gc.min-interval-seconds", 300));
 
         // Entity
         entityOptimizerEnabled = config.getBoolean("entity-optimizer.enabled", true);
         chunkLimitsEnabled = config.getBoolean("entity-optimizer.chunk-limits.enabled", true);
-        limitMonsters = config.getInt("entity-optimizer.chunk-limits.monsters", 15);
-        limitAnimals = config.getInt("entity-optimizer.chunk-limits.animals", 12);
-        limitWaterMobs = config.getInt("entity-optimizer.chunk-limits.water-mobs", 5);
-        limitAmbient = config.getInt("entity-optimizer.chunk-limits.ambient", 3);
-        limitVillagers = config.getInt("entity-optimizer.chunk-limits.villagers", 10);
-        limitProjectiles = config.getInt("entity-optimizer.chunk-limits.projectiles", 20);
-        limitDroppedItems = config.getInt("entity-optimizer.chunk-limits.dropped-items", 25);
-        limitArmorStands = config.getInt("entity-optimizer.chunk-limits.armor-stands", 10);
-        limitVehicles = config.getInt("entity-optimizer.chunk-limits.boats-and-minecarts", 6);
+        limitMonsters = Math.max(1, config.getInt("entity-optimizer.chunk-limits.monsters", 15));
+        limitAnimals = Math.max(1, config.getInt("entity-optimizer.chunk-limits.animals", 12));
+        limitWaterMobs = Math.max(1, config.getInt("entity-optimizer.chunk-limits.water-mobs", 5));
+        limitAmbient = Math.max(1, config.getInt("entity-optimizer.chunk-limits.ambient", 3));
+        limitVillagers = Math.max(1, config.getInt("entity-optimizer.chunk-limits.villagers", 10));
+        limitProjectiles = Math.max(1, config.getInt("entity-optimizer.chunk-limits.projectiles", 20));
+        limitDroppedItems = Math.max(1, config.getInt("entity-optimizer.chunk-limits.dropped-items", 25));
+        limitArmorStands = Math.max(1, config.getInt("entity-optimizer.chunk-limits.armor-stands", 10));
+        limitVehicles = Math.max(1, config.getInt("entity-optimizer.chunk-limits.boats-and-minecarts", 6));
         removeExcessOnSpawn = config.getBoolean("entity-optimizer.chunk-limits.remove-excess-on-spawn", true);
 
         aiThrottlerEnabled = config.getBoolean("entity-optimizer.ai-throttler.enabled", true);
-        disableAiDistance = config.getDouble("entity-optimizer.ai-throttler.disable-ai-distance", 28.0);
+        disableAiDistance = Math.max(4.0, config.getDouble("entity-optimizer.ai-throttler.disable-ai-distance", 28.0));
         disableAiInHoles = config.getBoolean("entity-optimizer.ai-throttler.disable-ai-in-holes", true);
         bypassNamedMobs = config.getBoolean("entity-optimizer.ai-throttler.bypass-named-mobs", true);
         bypassLeashedOrVehicles = config.getBoolean("entity-optimizer.ai-throttler.bypass-leashed-or-vehicles", true);
 
         disableArmorStandTicking = config.getBoolean("entity-optimizer.static-entities.disable-armor-stand-ticking", true);
-        limitItemFramesPerChunk = config.getInt("entity-optimizer.static-entities.limit-item-frames-per-chunk", 32);
+        limitItemFramesPerChunk = Math.max(1, config.getInt("entity-optimizer.static-entities.limit-item-frames-per-chunk", 32));
 
         itemMergerEnabled = config.getBoolean("entity-optimizer.item-merger.enabled", true);
-        mergeRadius = config.getDouble("entity-optimizer.item-merger.merge-radius", 4.5);
+        mergeRadius = Math.max(0.5, config.getDouble("entity-optimizer.item-merger.merge-radius", 4.5));
         fastDespawnEnabled = config.getBoolean("entity-optimizer.item-merger.fast-despawn.enabled", true);
-        fastDespawnSeconds = config.getInt("entity-optimizer.item-merger.fast-despawn.despawn-seconds", 30);
+        fastDespawnSeconds = Math.max(1, config.getInt("entity-optimizer.item-merger.fast-despawn.despawn-seconds", 30));
 
         fastDespawnItems.clear();
         List<String> itemList = config.getStringList("entity-optimizer.item-merger.fast-despawn.items");
         for (String itemStr : itemList) {
+            String clean = itemStr.trim().toUpperCase();
             try {
-                Material mat = Material.valueOf(itemStr.toUpperCase());
+                Material mat = Material.valueOf(clean);
                 fastDespawnItems.add(mat);
-            } catch (IllegalArgumentException ignored) {
+            } catch (IllegalArgumentException e) {
+                // Кросс-версионная совместимость GRASS / SHORT_GRASS
+                if (clean.equals("SHORT_GRASS")) {
+                    try { fastDespawnItems.add(Material.valueOf("GRASS")); } catch (Exception ignored) {}
+                } else if (clean.equals("GRASS")) {
+                    try { fastDespawnItems.add(Material.valueOf("SHORT_GRASS")); } catch (Exception ignored) {}
+                }
             }
         }
 
@@ -192,22 +199,22 @@ public class ConfigManager {
         // Redstone
         redstoneOptimizerEnabled = config.getBoolean("redstone-optimizer.enabled", true);
         fastClockDetectorEnabled = config.getBoolean("redstone-optimizer.fast-clock-detector.enabled", true);
-        maxPulsesPer2Seconds = config.getInt("redstone-optimizer.fast-clock-detector.max-pulses-per-2-seconds", 14);
+        maxPulsesPer2Seconds = Math.max(2, config.getInt("redstone-optimizer.fast-clock-detector.max-pulses-per-2-seconds", 14));
         fastClockAction = config.getString("redstone-optimizer.fast-clock-detector.action", "CANCEL").toUpperCase();
         notifyAdminsOnClock = config.getBoolean("redstone-optimizer.fast-clock-detector.notify-admins", true);
         throttleRapidLiquidUpdates = config.getBoolean("redstone-optimizer.liquid-physics.throttle-rapid-updates", true);
-        maxLiquidSpreadPerChunkPerSec = config.getInt("redstone-optimizer.liquid-physics.max-liquid-spread-per-chunk-per-sec", 120);
+        maxLiquidSpreadPerChunkPerSec = Math.max(10, config.getInt("redstone-optimizer.liquid-physics.max-liquid-spread-per-chunk-per-sec", 120));
 
         // Explosions
         explosionsEnabled = config.getBoolean("explosions.enabled", true);
-        maxPrimedTntPerChunk = config.getInt("explosions.max-primed-tnt-per-chunk", 16);
+        maxPrimedTntPerChunk = Math.max(1, config.getInt("explosions.max-primed-tnt-per-chunk", 16));
         limitParticles = config.getBoolean("explosions.limit-particles", true);
         optimizeBlockDamage = config.getBoolean("explosions.optimize-block-damage", true);
 
         // Chunks
         chunksEnabled = config.getBoolean("chunks.enabled", true);
         unloadUninhabitedChunks = config.getBoolean("chunks.unload-uninhabited-chunks", true);
-        chunkUnloadCheckIntervalSeconds = config.getInt("chunks.unload-check-interval-seconds", 60);
+        chunkUnloadCheckIntervalSeconds = Math.max(5, config.getInt("chunks.unload-check-interval-seconds", 60));
     }
 
     // Getters and dynamic setters for toggling

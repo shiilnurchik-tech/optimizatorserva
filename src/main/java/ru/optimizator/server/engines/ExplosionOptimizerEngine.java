@@ -34,7 +34,7 @@ public class ExplosionOptimizerEngine {
         int currentTnt = 0;
 
         for (Entity entity : chunk.getEntities()) {
-            if (entity instanceof TNTPrimed) {
+            if (entity instanceof TNTPrimed || entity.getType().name().contains("TNT")) {
                 currentTnt++;
                 if (currentTnt >= maxTnt) {
                     return true;
@@ -49,7 +49,7 @@ public class ExplosionOptimizerEngine {
      */
     public void optimizeBlockList(List<Block> blockList) {
         ConfigManager cfg = plugin.getConfiguration();
-        if (!cfg.isExplosionsEnabled() || !cfg.isOptimizeBlockDamage()) {
+        if (!cfg.isExplosionsEnabled() || !cfg.isOptimizeBlockDamage() || blockList == null) {
             return;
         }
 

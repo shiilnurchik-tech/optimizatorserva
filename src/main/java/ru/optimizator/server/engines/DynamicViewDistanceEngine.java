@@ -13,7 +13,7 @@ import ru.optimizator.server.utils.PaperCompatibility;
 public class DynamicViewDistanceEngine {
 
     private final OptimizatorPlugin plugin;
-    private int stableTicksCounter = 0;
+    private int stableChecksCount = 0;
 
     public DynamicViewDistanceEngine(OptimizatorPlugin plugin) {
         this.plugin = plugin;
@@ -29,58 +29,68 @@ public class DynamicViewDistanceEngine {
         double currentTps = tps[0];
         double targetTps = cfg.getTargetTps();
 
-        int minView = cfg.getMinViewDistance();
-        int maxView = cfg.getMaxViewDistance();
-        int minSim = cfg.getMinSimDistance();
-        int maxSim = cfg.getMaxSimDistance();
+        int minView = Math.max(2, cfg.getMinViewDistance());
+        int maxView = Math.min(32, cfg.getMaxViewDistance());
+        int minSim = Math.max(2, cfg.getMinSimDistance());
+        int maxSim = Math.min(32, cfg.getMaxSimDistance());
 
-        for (World world : Bukkit.getWorlds()) {
-            int currentView = PaperCompatibility.getViewDistance(world);
-            int currentSim = PaperCompatibility.getSimulationDistance(world);
+        if (currentTps < 15.0) {
+            // Критическая просадка TPS — экстренное снижение до минимума
+            stableChecksCount = 0;
+            for (World world : Bukkit.getWorlds()) {
+                int currentView = PaperCompatibility.getViewDistance(world);
+                int currentSim = PaperCompatibility.getSimulationDistance(world);
 
-            if (currentTps < 15.0) {
-                // Экстренное снижение до минимума при критическом TPS
                 if (currentView > minView) {
                     PaperCompatibility.setViewDistance(world, minView);
-                    logAdjustment(world, "View Distance", currentView, minView, "критический TPS");
+                    logAdjustment(world, "View Distance", currentView, minView, "критический TPS (<15)");
                 }
                 if (currentSim > minSim) {
                     PaperCompatibility.setSimulationDistance(world, minSim);
-                    logAdjustment(world, "Sim Distance", currentSim, minSim, "критический TPS");
+                    logAdjustment(world, "Sim Distance", currentSim, minSim, "критический TPS (<15)");
                 }
-                stableTicksCounter = 0;
-            } else if (currentTps < 18.0) {
-                // Умеренное снижение на 1 шаг
+            }
+        } else if (currentTps < 18.0) {
+            // Заметная просадка TPS — снижение на 1 шаг
+            stableChecksCount = 0;
+            for (World world : Bukkit.getWorlds()) {
+                int currentView = PaperCompatibility.getViewDistance(world);
+                int currentSim = PaperCompatibility.getSimulationDistance(world);
+
                 if (currentView > minView) {
                     int next = Math.max(minView, currentView - 1);
                     PaperCompatibility.setViewDistance(world, next);
-                    logAdjustment(world, "View Distance", currentView, next, "просадка TPS");
+                    logAdjustment(world, "View Distance", currentView, next, "просадка TPS (<18)");
                 }
                 if (currentSim > minSim) {
                     int next = Math.max(minSim, currentSim - 1);
                     PaperCompatibility.setSimulationDistance(world, next);
-                    logAdjustment(world, "Sim Distance", currentSim, next, "просадка TPS");
+                    logAdjustment(world, "Sim Distance", currentSim, next, "просадка TPS (<18)");
                 }
-                stableTicksCounter = 0;
-            } else if (currentTps >= targetTps) {
-                // TPS стабилен — постепенно восстанавливаем
-                stableTicksCounter++;
-                if (stableTicksCounter >= 3) { // 3 последовательных проверки со стабильным TPS
+            }
+        } else if (currentTps >= targetTps) {
+            // TPS стабилен — постепенно восстанавливаем после нескольких стабильных проверок
+            stableChecksCount++;
+            if (stableChecksCount >= 3) {
+                stableChecksCount = 0;
+                for (World world : Bukkit.getWorlds()) {
+                    int currentView = PaperCompatibility.getViewDistance(world);
+                    int currentSim = PaperCompatibility.getSimulationDistance(world);
+
                     if (currentView < maxView) {
                         int next = Math.min(maxView, currentView + 1);
                         PaperCompatibility.setViewDistance(world, next);
-                        logAdjustment(world, "View Distance", currentView, next, "стабилизация TPS");
+                        logAdjustment(world, "View Distance", currentView, next, "стабильный TPS");
                     }
                     if (currentSim < maxSim) {
                         int next = Math.min(maxSim, currentSim + 1);
                         PaperCompatibility.setSimulationDistance(world, next);
-                        logAdjustment(world, "Sim Distance", currentSim, next, "стабилизация TPS");
+                        logAdjustment(world, "Sim Distance", currentSim, next, "стабильный TPS");
                     }
-                    stableTicksCounter = 0;
                 }
-            } else {
-                stableTicksCounter = 0;
             }
+        } else {
+            stableChecksCount = 0;
         }
     }
 

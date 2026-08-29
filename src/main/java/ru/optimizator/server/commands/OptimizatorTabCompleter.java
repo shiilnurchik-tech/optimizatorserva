@@ -17,11 +17,11 @@ import java.util.List;
 public class OptimizatorTabCompleter implements TabCompleter {
 
     private static final List<String> MAIN_COMMANDS = Arrays.asList(
-            "status", "tps", "purge", "unload", "gc", "benchmark", "recommend", "toggle", "reload", "help"
+            "status", "tps", "purge", "unload", "gc", "ram", "benchmark", "recommend", "toggle", "reload", "help"
     );
 
     private static final List<String> PURGE_TARGETS = Arrays.asList(
-            "all", "items", "mobs", "projectiles"
+            "all", "items", "mobs", "monsters", "animals", "projectiles"
     );
 
     private static final List<String> MODULES = Arrays.asList(

@@ -85,6 +85,9 @@ public class OptimizatorPlugin extends JavaPlugin {
     @Override
     public void onDisable() {
         cancelScheduledTasks();
+        if (redstoneOptimizerEngine != null) {
+            redstoneOptimizerEngine.cleanupOldTrackers();
+        }
         getLogger().info("OptimizatorServer успешно выключен.");
         instance = null;
     }
@@ -93,6 +96,9 @@ public class OptimizatorPlugin extends JavaPlugin {
         cancelScheduledTasks();
         configManager.loadConfig();
         messages.loadMessages();
+        if (redstoneOptimizerEngine != null) {
+            redstoneOptimizerEngine.cleanupOldTrackers();
+        }
         startScheduledTasks();
     }
 

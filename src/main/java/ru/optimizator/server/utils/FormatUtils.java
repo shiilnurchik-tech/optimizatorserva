@@ -10,38 +10,55 @@ import java.util.regex.Pattern;
 public final class FormatUtils {
 
     private static final Pattern HEX_PATTERN = Pattern.compile("&#([A-Fa-f0-9]{6})");
+    private static final Pattern BRACKET_HEX_PATTERN = Pattern.compile("\\{#([A-Fa-f0-9]{6})}");
 
     private FormatUtils() {
     }
 
     /**
-     * Преобразует цветовые коды (&a, &c и &#RRGGBB) в форматированный текст Bukkit.
+     * Преобразует цветовые коды (&a, &c, &#RRGGBB и {#RRGGBB}) в форматированный текст Bukkit.
      */
     public static String colorize(String text) {
         if (text == null || text.isEmpty()) {
             return "";
         }
 
-        // Поддержка HEX цветов &#RRGGBB
-        Matcher matcher = HEX_PATTERN.matcher(text);
+        // Поддержка HEX {#RRGGBB}
+        Matcher bracketMatcher = BRACKET_HEX_PATTERN.matcher(text);
         StringBuffer buffer = new StringBuffer();
-        while (matcher.find()) {
-            String hexCode = matcher.group(1);
+        while (bracketMatcher.find()) {
+            String hexCode = bracketMatcher.group(1);
             StringBuilder replacement = new StringBuilder("§x");
             for (char c : hexCode.toCharArray()) {
                 replacement.append('§').append(c);
             }
-            matcher.appendReplacement(buffer, replacement.toString());
+            bracketMatcher.appendReplacement(buffer, replacement.toString());
         }
-        matcher.appendTail(buffer);
+        bracketMatcher.appendTail(buffer);
 
-        return ChatColor.translateAlternateColorCodes('&', buffer.toString());
+        // Поддержка HEX &#RRGGBB
+        Matcher hexMatcher = HEX_PATTERN.matcher(buffer.toString());
+        StringBuffer hexBuffer = new StringBuffer();
+        while (hexMatcher.find()) {
+            String hexCode = hexMatcher.group(1);
+            StringBuilder replacement = new StringBuilder("§x");
+            for (char c : hexCode.toCharArray()) {
+                replacement.append('§').append(c);
+            }
+            hexMatcher.appendReplacement(hexBuffer, replacement.toString());
+        }
+        hexMatcher.appendTail(hexBuffer);
+
+        return ChatColor.translateAlternateColorCodes('&', hexBuffer.toString());
     }
 
     /**
      * Форматирует TPS в цветную строку.
      */
     public static String formatTps(double tps) {
+        if (Double.isNaN(tps) || Double.isInfinite(tps)) {
+            return "§a20.00";
+        }
         if (tps >= 19.5) {
             return String.format("§a%.2f", Math.min(20.0, tps));
         } else if (tps >= 17.0) {
@@ -49,7 +66,7 @@ public final class FormatUtils {
         } else if (tps >= 14.0) {
             return String.format("§6%.2f", tps);
         } else {
-            return String.format("§c%.2f", tps);
+            return String.format("§c%.2f", Math.max(0.0, tps));
         }
     }
 
@@ -57,8 +74,11 @@ public final class FormatUtils {
      * Форматирует MSPT (миллисекунды на тик) в цветную строку.
      */
     public static String formatMspt(double mspt) {
+        if (Double.isNaN(mspt) || Double.isInfinite(mspt)) {
+            return "§a20.0";
+        }
         if (mspt <= 35.0) {
-            return String.format("§a%.1f", mspt);
+            return String.format("§a%.1f", Math.max(0.0, mspt));
         } else if (mspt <= 45.0) {
             return String.format("§e%.1f", mspt);
         } else if (mspt <= 50.0) {
@@ -69,7 +89,7 @@ public final class FormatUtils {
     }
 
     /**
-     * Создает красивую цветную шкалу заполнения (прогресс-бар).
+     * Создает цветную шкалу заполнения (прогресс-бар).
      */
     public static String createProgressBar(double current, double max, int totalBars, char symbol, String completedColor, String notCompletedColor) {
         if (max <= 0) max = 1;
@@ -91,7 +111,7 @@ public final class FormatUtils {
     }
 
     /**
-     * Создает шкалу для RAM с автоматическим цветом.
+     * Создает шкалу для RAM с автоматическим выбором цвета.
      */
     public static String createRamBar(long usedMb, long maxMb, int totalBars) {
         double percent = (double) usedMb / (double) Math.max(1, maxMb);
@@ -107,10 +127,10 @@ public final class FormatUtils {
     }
 
     /**
-     * Форматирует миллисекунды аптайма в понятную строку (Xд Yч Zм).
+     * Форматирует миллисекунды аптайма в строку (Xд Yч Zм Zс).
      */
     public static String formatUptime(long uptimeMs) {
-        long seconds = uptimeMs / 1000;
+        long seconds = Math.max(0, uptimeMs / 1000);
         long days = seconds / 86400;
         long hours = (seconds % 86400) / 3600;
         long minutes = (seconds % 3600) / 60;

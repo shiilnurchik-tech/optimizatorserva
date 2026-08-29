@@ -42,25 +42,15 @@ public class OptimizatorCommand implements CommandExecutor {
         String sub = args[0].toLowerCase();
 
         switch (sub) {
-            case "tps" -> {
-                sendCompactTps(sender);
-            }
+            case "tps" -> sendCompactTps(sender);
             case "purge" -> {
                 String target = args.length > 1 ? args[1] : "all";
                 handlePurge(sender, target);
             }
-            case "unload" -> {
-                handleUnload(sender);
-            }
-            case "gc", "ram" -> {
-                handleGc(sender);
-            }
-            case "benchmark", "bench" -> {
-                handleBenchmark(sender);
-            }
-            case "recommend", "advisor", "tips" -> {
-                handleRecommendations(sender);
-            }
+            case "unload" -> handleUnload(sender);
+            case "gc", "ram" -> handleGc(sender);
+            case "benchmark", "bench" -> handleBenchmark(sender);
+            case "recommend", "advisor", "tips" -> handleRecommendations(sender);
             case "toggle" -> {
                 if (args.length < 2) {
                     sender.sendMessage(FormatUtils.colorize("&cИспользование: /" + label + " toggle <distance|memory|entities|redstone|explosions|chunks|monitoring>"));
@@ -68,15 +58,9 @@ public class OptimizatorCommand implements CommandExecutor {
                 }
                 handleToggle(sender, args[1]);
             }
-            case "reload" -> {
-                handleReload(sender);
-            }
-            case "help" -> {
-                sendHelp(sender, label);
-            }
-            default -> {
-                sender.sendMessage(FormatUtils.colorize("&cНеизвестная подкоманда! Используйте &e/" + label + " help &cдля списка команд."));
-            }
+            case "reload" -> handleReload(sender);
+            case "help" -> sendHelp(sender, label);
+            default -> sender.sendMessage(FormatUtils.colorize("&cНеизвестная подкоманда! Используйте &e/" + label + " help &cдля списка команд."));
         }
 
         return true;
@@ -180,19 +164,17 @@ public class OptimizatorCommand implements CommandExecutor {
     private void handleGc(CommandSender sender) {
         plugin.getMessages().send(sender, "gc-start", "&7Запуск оптимизации оперативной памяти и сборщика мусора...");
 
-        Bukkit.getScheduler().runTaskAsynchronously(plugin, () -> {
-            MemoryOptimizerEngine.GcResult res = plugin.getMemoryOptimizerEngine().runManualGc();
-            plugin.getMessages().send(sender, "gc-success", "&aОчистка памяти завершена! Освобождено: &e{freed} MB &7(Было: {before}MB -> Стало: {after}MB).",
-                    "{freed}", String.valueOf(res.freedMb),
-                    "{before}", String.valueOf(res.beforeMb),
-                    "{after}", String.valueOf(res.afterMb));
-        });
+        // Выгрузка неактивных чанков синхронно в главном потоке для безопасности
+        MemoryOptimizerEngine.GcResult res = plugin.getMemoryOptimizerEngine().runManualGc();
+        plugin.getMessages().send(sender, "gc-success", "&aОчистка памяти завершена! Освобождено: &e{freed} MB &7(Было: {before}MB -> Стало: {after}MB).",
+                "{freed}", String.valueOf(res.freedMb),
+                "{before}", String.valueOf(res.beforeMb),
+                "{after}", String.valueOf(res.afterMb));
     }
 
     private void handleBenchmark(CommandSender sender) {
         plugin.getMessages().send(sender, "benchmark-start", "&eЗапущен экспресс-бенчмарк производительности сервера (5 секунд)...");
 
-        final long startMs = System.currentTimeMillis();
         final int[] tickCount = {0};
         final double[] totalMspt = {0};
 
@@ -211,7 +193,6 @@ public class OptimizatorCommand implements CommandExecutor {
             long usedRam = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024 * 1024);
             int ramPercent = (int) Math.round(((double) usedRam / (double) Math.max(1, maxRam)) * 100.0);
 
-            // Оценка стабильности тиков (чем ближе к 100 тикам за 5 секунд, тем выше стабильность)
             double stability = Math.min(100.0, ((double) ticks / 100.0) * 100.0);
 
             plugin.getMessages().send(sender, "benchmark-done",
@@ -308,7 +289,7 @@ public class OptimizatorCommand implements CommandExecutor {
         sender.sendMessage(FormatUtils.colorize("&b&m----------------&r &b&lКОМАНДЫ ОПТИМИЗАТОРА &b&m----------------"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " status &7- Полная статистика TPS, RAM, чанков и сущностей"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " tps &7- Быстрый просмотр TPS и памяти в чате"));
-        sender.sendMessage(FormatUtils.colorize("&e/" + label + " purge [items|mobs|projectiles|all] &7- Принудительная очистка сущностей"));
+        sender.sendMessage(FormatUtils.colorize("&e/" + label + " purge [items|mobs|monsters|animals|projectiles|all] &7- Очистка сущностей"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " unload &7- Выгрузка неактивных чанков"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " gc &7- Очистка оперативной памяти (Garbage Collection)"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " benchmark &7- Экспресс-тест стабильности сервера (5 сек)"));

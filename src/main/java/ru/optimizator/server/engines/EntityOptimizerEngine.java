@@ -42,7 +42,7 @@ public class EntityOptimizerEngine {
         double disableDistanceSq = cfg.getDisableAiDistance() * cfg.getDisableAiDistance();
 
         // 1. Оптимизация предметов и снарядов
-        if (cfg.isItemMergerEnabled() || cfg.getRemoveStuckArrowsTicks() > 0) {
+        if (cfg.isItemMergerEnabled() || cfg.getRemoveStuckArrowsTicks() > 0 || cfg.isCleanIdleTridents()) {
             mergeAndCleanItems(world, cfg);
         }
 
@@ -50,19 +50,23 @@ public class EntityOptimizerEngine {
         if (cfg.isAiThrottlerEnabled()) {
             for (LivingEntity living : world.getLivingEntities()) {
                 if (living instanceof Player) continue;
-                if (living instanceof ArmorStand) {
-                    if (cfg.isDisableArmorStandTicking() && living.hasGravity()) {
-                        living.setGravity(false);
+                if (living instanceof ArmorStand stand) {
+                    if (cfg.isDisableArmorStandTicking() && stand.hasGravity()) {
+                        stand.setGravity(false);
                     }
                     continue;
                 }
 
                 // Пропуск именных мобов
-                if (cfg.isBypassNamedMobs() && living.getCustomName() != null) {
+                if (cfg.isBypassNamedMobs() && (living.getCustomName() != null || living.isCustomNameVisible())) {
                     continue;
                 }
                 // Пропуск мобов на поводке или в лодках/вагонетках
                 if (cfg.isBypassLeashedOrVehicles() && (living.isLeashed() || living.isInsideVehicle())) {
+                    continue;
+                }
+                // Пропуск прирученных животных (собаки, кошки и т.д.)
+                if (living instanceof Tameable tameable && tameable.isTamed()) {
                     continue;
                 }
 
@@ -74,7 +78,8 @@ public class EntityOptimizerEngine {
                 Location loc = living.getLocation();
                 boolean playerNear = false;
                 for (Player player : players) {
-                    if (player.getWorld().equals(world) && player.getLocation().distanceSquared(loc) <= disableDistanceSq) {
+                    Location pLoc = player.getLocation();
+                    if (loc.getWorld() == pLoc.getWorld() && pLoc.distanceSquared(loc) <= disableDistanceSq) {
                         playerNear = true;
                         break;
                     }
@@ -85,7 +90,7 @@ public class EntityOptimizerEngine {
                         living.setAI(false);
                     }
                 } else {
-                    // Проверка на застревание в яме 1x1
+                    // Проверка на застревание в яме 1x1 (мобофермы)
                     if (cfg.isDisableAiInHoles() && isInHole(loc)) {
                         if (living.hasAI()) {
                             living.setAI(false);
@@ -104,11 +109,16 @@ public class EntityOptimizerEngine {
      * Проверяет, находится ли моб в замкнутом блоке/яме 1x1 (мобоферма)
      */
     private boolean isInHole(Location loc) {
+        World w = loc.getWorld();
+        if (w == null) return false;
+
         int x = loc.getBlockX();
         int y = loc.getBlockY();
         int z = loc.getBlockZ();
-        World w = loc.getWorld();
-        if (w == null) return false;
+
+        int minY = w.getMinHeight();
+        int maxY = w.getMaxHeight();
+        if (y <= minY || y >= maxY) return false;
 
         return w.getBlockAt(x + 1, y, z).getType().isSolid() &&
                w.getBlockAt(x - 1, y, z).getType().isSolid() &&
@@ -136,7 +146,7 @@ public class EntityOptimizerEngine {
                     }
                 }
                 items.add(item);
-            } else if (entity instanceof Arrow arrow) {
+            } else if (entity instanceof AbstractArrow arrow) {
                 if (cfg.getRemoveStuckArrowsTicks() > 0 && arrow.isInBlock() && arrow.getTicksLived() > cfg.getRemoveStuckArrowsTicks()) {
                     arrow.remove();
                 }
@@ -168,7 +178,8 @@ public class EntityOptimizerEngine {
 
                 ItemStack stack2 = item2.getItemStack();
                 if (stack1.isSimilar(stack2)) {
-                    if (loc1.distanceSquared(item2.getLocation()) <= mergeRadiusSq) {
+                    Location loc2 = item2.getLocation();
+                    if (loc1.getWorld() == loc2.getWorld() && loc1.distanceSquared(loc2) <= mergeRadiusSq) {
                         int total = stack1.getAmount() + stack2.getAmount();
                         if (total <= maxStack) {
                             stack1.setAmount(total);
@@ -234,7 +245,7 @@ public class EntityOptimizerEngine {
     }
 
     /**
-     * Ручная очистка сущностей (/opti purge)
+     * Ручная очистка сущностей (/opti purge [items|mobs|monsters|animals|projectiles|all])
      */
     public PurgeResult purgeEntities(String target) {
         int itemsRemoved = 0;
@@ -244,18 +255,26 @@ public class EntityOptimizerEngine {
 
         boolean purgeAll = t.equals("all");
         boolean purgeItems = purgeAll || t.equals("items") || t.equals("item");
-        boolean purgeMobs = purgeAll || t.equals("mobs") || t.equals("mob") || t.equals("monsters");
-        boolean purgeProjectiles = purgeAll || t.equals("projectiles") || t.equals("arrows");
+        boolean purgeMonsters = purgeAll || t.equals("monsters") || t.equals("monster") || t.equals("mobs") || t.equals("mob");
+        boolean purgeAnimals = purgeAll || t.equals("animals") || t.equals("animal") || t.equals("mobs") || t.equals("mob");
+        boolean purgeProjectiles = purgeAll || t.equals("projectiles") || t.equals("projectile") || t.equals("arrows") || t.equals("arrow");
 
         for (World world : Bukkit.getWorlds()) {
             for (Entity entity : world.getEntities()) {
                 if (entity instanceof Player) continue;
-                if (entity.getCustomName() != null) continue; // Защита питомцев и именных мобов
+                if (entity.getCustomName() != null || entity.isCustomNameVisible()) continue; // Защита именных
+                if (entity instanceof Tameable tameable && tameable.isTamed()) continue; // Защита питомцев
 
                 if (purgeItems && entity instanceof Item) {
                     entity.remove();
                     itemsRemoved++;
-                } else if (purgeMobs && (entity instanceof Monster || (purgeAll && entity instanceof Mob && !(entity instanceof Tameable tMob && tMob.isTamed())))) {
+                } else if (purgeMonsters && entity instanceof Monster) {
+                    entity.remove();
+                    mobsRemoved++;
+                } else if (purgeAnimals && entity instanceof Animals) {
+                    entity.remove();
+                    mobsRemoved++;
+                } else if (purgeAll && entity instanceof Mob) {
                     entity.remove();
                     mobsRemoved++;
                 } else if (purgeProjectiles && entity instanceof Projectile) {

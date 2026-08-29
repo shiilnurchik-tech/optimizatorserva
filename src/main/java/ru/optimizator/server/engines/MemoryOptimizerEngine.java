@@ -2,6 +2,7 @@ package ru.optimizator.server.engines;
 
 import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Player;
 import ru.optimizator.server.OptimizatorPlugin;
@@ -50,30 +51,46 @@ public class MemoryOptimizerEngine {
     }
 
     /**
-     * Выгрузка чанков, в которых нет игроков и которые не требуются для тикирования
+     * Выгрузка чанков, в которых нет игроков и которые не требуются для тикирования.
+     * Выполняется безопасно с использованием хеш-ключей координат без триггера загрузки с диска.
      */
     public int unloadInactiveChunks() {
         int unloaded = 0;
+
         for (World world : Bukkit.getWorlds()) {
-            Set<Chunk> playerChunks = new HashSet<>();
+            Set<Long> playerChunkKeys = new HashSet<>();
             int viewDistance = world.getViewDistance();
 
             for (Player player : world.getPlayers()) {
-                Chunk pChunk = player.getLocation().getChunk();
-                int px = pChunk.getX();
-                int pz = pChunk.getZ();
+                Location pLoc = player.getLocation();
+                int px = pLoc.getBlockX() >> 4;
+                int pz = pLoc.getBlockZ() >> 4;
 
                 for (int dx = -viewDistance; dx <= viewDistance; dx++) {
                     for (int dz = -viewDistance; dz <= viewDistance; dz++) {
-                        if (world.isChunkLoaded(px + dx, pz + dz)) {
-                            playerChunks.add(world.getChunkAt(px + dx, pz + dz));
-                        }
+                        long key = (((long) (px + dx)) << 32) | ((pz + dz) & 0xFFFFFFFFL);
+                        playerChunkKeys.add(key);
+                    }
+                }
+            }
+
+            // Добавляем спавн-чанки, если мир их сохраняет в памяти
+            if (world.getKeepSpawnInMemory()) {
+                Location spawn = world.getSpawnLocation();
+                int sx = spawn.getBlockX() >> 4;
+                int sz = spawn.getBlockZ() >> 4;
+                for (int dx = -2; dx <= 2; dx++) {
+                    for (int dz = -2; dz <= 2; dz++) {
+                        long key = (((long) (sx + dx)) << 32) | ((sz + dz) & 0xFFFFFFFFL);
+                        playerChunkKeys.add(key);
                     }
                 }
             }
 
             for (Chunk chunk : world.getLoadedChunks()) {
-                if (!playerChunks.contains(chunk) && !chunk.isForceLoaded()) {
+                long chunkKey = (((long) chunk.getX()) << 32) | (chunk.getZ() & 0xFFFFFFFFL);
+
+                if (!playerChunkKeys.contains(chunkKey) && !chunk.isForceLoaded()) {
                     if (world.unloadChunk(chunk.getX(), chunk.getZ(), true)) {
                         unloaded++;
                     }
@@ -107,7 +124,8 @@ public class MemoryOptimizerEngine {
     }
 
     /**
-     * Ручной запуск глубокой очистки памяти (/opti gc)
+     * Ручной запуск глубокой очистки памяти (/opti gc).
+     * ВАЖНО: Выгрузка чанков вызывается в основном потоке, затем сборщик мусора.
      */
     public GcResult runManualGc() {
         long beforeUsed = (Runtime.getRuntime().totalMemory() - Runtime.getRuntime().freeMemory()) / (1024 * 1024);
