@@ -1,7 +1,7 @@
 # ⚡ OptimizatorServer — Профессиональный плагин оптимизации Paper / Purpur / Spigot
 
 [![Paper](https://img.shields.io/badge/Paper-1.18_--_1.21+-blue.svg)](https://papermc.io)
-[![Gradle](https://img.shields.io/badge/Build-Gradle_Kotlin_DSL-02303A.svg?logo=gradle)](build.gradle.kts)
+[![Gradle](https://img.shields.io/badge/Build-Gradle_Groovy-02303A.svg?logo=gradle)](build.gradle)
 [![Java](https://img.shields.io/badge/Java-17_/_21-orange.svg)](https://www.oracle.com/java/)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -11,7 +11,7 @@
 
 ## 🛠️ Сборка плагина через Gradle
 
-Проект полностью настроен на **Gradle (Kotlin DSL)** со встроенным Gradle Wrapper (`./gradlew`).
+Проект настроен на классический **Gradle (Groovy DSL)** (`build.gradle`, `settings.gradle`) со встроенным автономным Gradle Wrapper (`./gradlew` / `gradlew.bat`).
 
 ### 🐧 Сборка на Linux / macOS:
 ```bash
@@ -23,7 +23,7 @@
 gradlew.bat build
 ```
 
-После завершения сборки готовый JAR-файл плагина будет сгенерирован в:
+После завершения сборки готовый JAR-файл плагина будет находиться в:
 📁 **`build/libs/OptimizatorServer-2.0.0.jar`**
 
 ---
