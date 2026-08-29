@@ -1,5 +1,5 @@
 # Сообщения плагина OptimizatorServer
-# Поддерживаются цветовые коды '&' и HEX цвета '&#RRGGBB'
+# Поддерживаются цветовые коды '&' и HEX цвета '&#RRGGBB' или '{#RRGGBB}'
 
 ru:
   prefix: "&8[&b&lOptimizator&8] &r"
@@ -11,6 +11,12 @@ ru:
   alert-low-tps: "&c&lВНИМАНИЕ! &7Обнаружена просадка TPS: &e{tps} &7(MSPT: &e{mspt}мс&7). Запущены оптимизирующие алгоритмы."
   alert-high-ram: "&c&lВНИМАНИЕ! &7Высокое потребление оперативной памяти: &e{used}MB / {max}MB &c({percent}%)&7. Выполняется мягкая очистка..."
   alert-redstone-clock: "&6&l[Редстоун] &7Обнаружена быстрая лаг-машина на координатах &e{x}, {y}, {z} &7в мире &b{world}&7. Сигнал заблокирован."
+  alert-speed-throttled: "&6[Оптимизация] &7Скорость полёта временно ограничена из-за просадки TPS сервера."
+  alert-vehicle-limit: "&c[Защита] &7Превышен лимит лодок/вагонеток в одном блоке (максимум: &e{max}&7)!"
+
+  # Авто-задачи
+  alert-auto-cleanup-warning: "&6[Очистка] &7Очистка выброшенных предметов через &e{seconds} сек&7..."
+  alert-auto-cleanup-done: "&a[Очистка] &7Автоматическая очистка завершена! Удалено предметов: &e{items}&7, выгружено чанков: &e{chunks}&7 (&e{ms}мс&7)."
   
   # Статус /tps /status
   status-header: "&b&m----------------&r &b&lСТАТУС СЕРВЕРА &b&m----------------"
@@ -33,6 +39,11 @@ ru:
   gc-start: "&7Запуск оптимизации оперативной памяти и сборщика мусора..."
   gc-success: "&aОчистка памяти завершена! Освобождено: &e{freed} MB &7(Было: {before}MB -> Стало: {after}MB)."
 
+  # Топ лагов /top
+  top-header: "&b&m----------------&r &6&lТОП-10 НАГРУЖЕННЫХ ЧАНКОВ &b&m----------------"
+  top-format: "&e#{rank} &7Мир: &b{world}&7, Чанк: &e[{chunk_x}, {chunk_z}] &7(X: {block_x}, Z: {block_z}) | &fСущностей: &e{entities} &7(Мобов: &c{mobs}&7, Тайл-блоков: &6{tiles}&7)"
+  top-footer: "&7Используйте &e/opti tpchunk <мир> <chunkX> <chunkZ> &7для телепортации к чанку."
+
   # Модули /toggle
   module-toggled: "&7Модуль &b{module} &7теперь &r{state}&7."
   module-enabled: "&aВКЛЮЧЕН"
@@ -52,7 +63,12 @@ en:
   alert-low-tps: "&c&lWARNING! &7TPS drop detected: &e{tps} &7(MSPT: &e{mspt}ms&7). Optimization algorithms triggered."
   alert-high-ram: "&c&lWARNING! &7High memory consumption: &e{used}MB / {max}MB &c({percent}%)&7. Performing soft memory cleanup..."
   alert-redstone-clock: "&6&l[Redstone] &7Fast clock lag machine detected at &e{x}, {y}, {z} &7in world &b{world}&7. Signal throttled."
-  
+  alert-speed-throttled: "&6[Optimizer] &7Flight speed temporarily throttled due to low server TPS."
+  alert-vehicle-limit: "&c[Protector] &7Vehicle limit per block exceeded (max: &e{max}&7)!"
+
+  alert-auto-cleanup-warning: "&6[Cleanup] &7Ground item cleanup in &e{seconds}s&7..."
+  alert-auto-cleanup-done: "&a[Cleanup] &7Automatic cleanup complete! Items: &e{items}&7, Chunks: &e{chunks}&7 (&e{ms}ms&7)."
+
   status-header: "&b&m----------------&r &b&lSERVER STATUS &b&m----------------"
   status-tps: "&7TPS (1m, 5m, 15m): {tps_1m}&7, {tps_5m}&7, {tps_15m} &7| MSPT: {mspt}&7ms"
   status-ram: "&7RAM: {ram_bar} &e{ram_used}MB &7/ &a{ram_max}MB &7({ram_percent}%)"
@@ -69,6 +85,10 @@ en:
   
   gc-start: "&7Running memory optimization and GC..."
   gc-success: "&aMemory cleanup complete! Freed: &e{freed} MB &7(Before: {before}MB -> After: {after}MB)."
+
+  top-header: "&b&m----------------&r &6&lTOP 10 LOADED CHUNKS &b&m----------------"
+  top-format: "&e#{rank} &7World: &b{world}&7, Chunk: &e[{chunk_x}, {chunk_z}] &7(X: {block_x}, Z: {block_z}) | &fEntities: &e{entities} &7(Mobs: &c{mobs}&7, Tiles: &6{tiles}&7)"
+  top-footer: "&7Use &e/opti tpchunk <world> <chunkX> <chunkZ> &7to teleport to the chunk."
 
   module-toggled: "&7Module &b{module} &7is now &r{state}&7."
   module-enabled: "&aENABLED"

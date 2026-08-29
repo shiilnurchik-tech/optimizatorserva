@@ -12,11 +12,12 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Автодополнение аргументов в командах оптимизатора.
+ * Автодополнение аргументов во всех командах оптимизатора.
  */
 public class OptimizatorTabCompleter implements TabCompleter {
 
     private static final List<String> MAIN_COMMANDS = Arrays.asList(
+            "menu", "gui", "hud", "actionbar", "top", "lag", "tpchunk",
             "status", "tps", "purge", "unload", "gc", "ram", "benchmark", "recommend", "toggle", "reload", "help"
     );
 
@@ -24,8 +25,13 @@ public class OptimizatorTabCompleter implements TabCompleter {
             "all", "items", "mobs", "monsters", "animals", "projectiles"
     );
 
+    private static final List<String> TOP_TARGETS = Arrays.asList(
+            "mobs", "tiles", "entities"
+    );
+
     private static final List<String> MODULES = Arrays.asList(
-            "distance", "memory", "entities", "redstone", "explosions", "chunks", "monitoring"
+            "distance", "memory", "entities", "redstone", "explosions", "chunks",
+            "elytra", "hopper", "afk", "tasks", "vehicle", "monitoring"
     );
 
     @Override
@@ -46,6 +52,10 @@ public class OptimizatorTabCompleter implements TabCompleter {
             String sub = args[0].toLowerCase();
             if (sub.equals("purge")) {
                 StringUtil.copyPartialMatches(args[1], PURGE_TARGETS, completions);
+                Collections.sort(completions);
+                return completions;
+            } else if (sub.equals("top") || sub.equals("lag")) {
+                StringUtil.copyPartialMatches(args[1], TOP_TARGETS, completions);
                 Collections.sort(completions);
                 return completions;
             } else if (sub.equals("toggle")) {

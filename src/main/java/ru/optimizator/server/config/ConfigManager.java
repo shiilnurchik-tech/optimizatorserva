@@ -103,6 +103,28 @@ public class ConfigManager {
     private boolean unloadUninhabitedChunks;
     private int chunkUnloadCheckIntervalSeconds;
 
+    // Elytra & Speed Throttler
+    private boolean elytraThrottlerEnabled;
+    private double elytraThrottlerTpsThreshold;
+    private double maxElytraSpeed;
+
+    // Hopper Optimizer
+    private boolean hopperOptimizerEnabled;
+    private int hopperTransferCooldownMs;
+
+    // AFK Saver
+    private boolean afkSaverEnabled;
+    private int afkTimeoutSeconds;
+
+    // Auto Tasks
+    private boolean autoTasksEnabled;
+    private int autoCleanupIntervalMinutes;
+    private boolean autoCleanupAnnounce;
+
+    // Vehicle Protector
+    private boolean vehicleProtectorEnabled;
+    private int maxVehiclesPerBlock;
+
     public ConfigManager(OptimizatorPlugin plugin) {
         this.plugin = plugin;
     }
@@ -184,7 +206,6 @@ public class ConfigManager {
                 Material mat = Material.valueOf(clean);
                 fastDespawnItems.add(mat);
             } catch (IllegalArgumentException e) {
-                // Кросс-версионная совместимость GRASS / SHORT_GRASS
                 if (clean.equals("SHORT_GRASS")) {
                     try { fastDespawnItems.add(Material.valueOf("GRASS")); } catch (Exception ignored) {}
                 } else if (clean.equals("GRASS")) {
@@ -215,6 +236,28 @@ public class ConfigManager {
         chunksEnabled = config.getBoolean("chunks.enabled", true);
         unloadUninhabitedChunks = config.getBoolean("chunks.unload-uninhabited-chunks", true);
         chunkUnloadCheckIntervalSeconds = Math.max(5, config.getInt("chunks.unload-check-interval-seconds", 60));
+
+        // Elytra Throttler
+        elytraThrottlerEnabled = config.getBoolean("elytra-throttler.enabled", true);
+        elytraThrottlerTpsThreshold = config.getDouble("elytra-throttler.tps-threshold", 17.5);
+        maxElytraSpeed = config.getDouble("elytra-throttler.max-speed", 1.25);
+
+        // Hopper Optimizer
+        hopperOptimizerEnabled = config.getBoolean("hopper-optimizer.enabled", true);
+        hopperTransferCooldownMs = Math.max(50, config.getInt("hopper-optimizer.transfer-cooldown-ms", 250));
+
+        // AFK Saver
+        afkSaverEnabled = config.getBoolean("afk-saver.enabled", true);
+        afkTimeoutSeconds = Math.max(30, config.getInt("afk-saver.afk-timeout-seconds", 180));
+
+        // Auto Tasks
+        autoTasksEnabled = config.getBoolean("auto-tasks.enabled", true);
+        autoCleanupIntervalMinutes = Math.max(1, config.getInt("auto-tasks.cleanup-interval-minutes", 15));
+        autoCleanupAnnounce = config.getBoolean("auto-tasks.announce-warnings", true);
+
+        // Vehicle Protector
+        vehicleProtectorEnabled = config.getBoolean("vehicle-protector.enabled", true);
+        maxVehiclesPerBlock = Math.max(1, config.getInt("vehicle-protector.max-vehicles-per-block", 3));
     }
 
     // Getters and dynamic setters for toggling
@@ -304,4 +347,26 @@ public class ConfigManager {
     public void setChunksEnabled(boolean v) { this.chunksEnabled = v; }
     public boolean isUnloadUninhabitedChunks() { return unloadUninhabitedChunks; }
     public int getChunkUnloadCheckIntervalSeconds() { return chunkUnloadCheckIntervalSeconds; }
+
+    public boolean isElytraThrottlerEnabled() { return elytraThrottlerEnabled; }
+    public void setElytraThrottlerEnabled(boolean v) { this.elytraThrottlerEnabled = v; }
+    public double getElytraThrottlerTpsThreshold() { return elytraThrottlerTpsThreshold; }
+    public double getMaxElytraSpeed() { return maxElytraSpeed; }
+
+    public boolean isHopperOptimizerEnabled() { return hopperOptimizerEnabled; }
+    public void setHopperOptimizerEnabled(boolean v) { this.hopperOptimizerEnabled = v; }
+    public int getHopperTransferCooldownMs() { return hopperTransferCooldownMs; }
+
+    public boolean isAfkSaverEnabled() { return afkSaverEnabled; }
+    public void setAfkSaverEnabled(boolean v) { this.afkSaverEnabled = v; }
+    public int getAfkTimeoutSeconds() { return afkTimeoutSeconds; }
+
+    public boolean isAutoTasksEnabled() { return autoTasksEnabled; }
+    public void setAutoTasksEnabled(boolean v) { this.autoTasksEnabled = v; }
+    public int getAutoCleanupIntervalMinutes() { return autoCleanupIntervalMinutes; }
+    public boolean isAutoCleanupAnnounce() { return autoCleanupAnnounce; }
+
+    public boolean isVehicleProtectorEnabled() { return vehicleProtectorEnabled; }
+    public void setVehicleProtectorEnabled(boolean v) { this.vehicleProtectorEnabled = v; }
+    public int getMaxVehiclesPerBlock() { return maxVehiclesPerBlock; }
 }

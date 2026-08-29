@@ -1,23 +1,27 @@
 package ru.optimizator.server.commands;
 
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
 import org.jetbrains.annotations.NotNull;
 import ru.optimizator.server.OptimizatorPlugin;
 import ru.optimizator.server.config.ConfigManager;
 import ru.optimizator.server.engines.EntityOptimizerEngine;
+import ru.optimizator.server.engines.LagDetectorEngine;
 import ru.optimizator.server.engines.MemoryOptimizerEngine;
 import ru.optimizator.server.monitor.ServerMonitor;
 import ru.optimizator.server.utils.FormatUtils;
 import ru.optimizator.server.utils.PaperCompatibility;
 
 import java.lang.management.ManagementFactory;
+import java.util.List;
 
 /**
- * Обработчик основных команд оптимизатора (/opti, /optimizator, /tpsram, /lagfix).
+ * Обработчик всех команд оптимизатора (/opti, /optimizator, /tpsram, /lagfix).
  */
 public class OptimizatorCommand implements CommandExecutor {
 
@@ -34,14 +38,47 @@ public class OptimizatorCommand implements CommandExecutor {
             return true;
         }
 
-        if (args.length == 0 || args[0].equalsIgnoreCase("status")) {
-            sendServerStatus(sender);
+        if (args.length == 0) {
+            if (sender instanceof Player player) {
+                plugin.getOptimizatorGui().open(player);
+            } else {
+                sendServerStatus(sender);
+            }
             return true;
         }
 
         String sub = args[0].toLowerCase();
 
         switch (sub) {
+            case "status" -> sendServerStatus(sender);
+            case "menu", "gui" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessages().send(sender, "only-players", "&cЭта команда доступна только игрокам!");
+                    return true;
+                }
+                plugin.getOptimizatorGui().open(player);
+            }
+            case "hud", "actionbar" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessages().send(sender, "only-players", "&cЭта команда доступна только игрокам!");
+                    return true;
+                }
+                boolean active = plugin.getHudManager().toggleHud(player);
+                plugin.getMessages().send(sender, "module-toggled", "&7ActionBar HUD теперь {state}&7.",
+                        "{module}", "HUD",
+                        "{state}", active ? "&aВКЛЮЧЕН" : "&cВЫКЛЮЧЕН");
+            }
+            case "top", "lag" -> {
+                String category = args.length > 1 ? args[1] : "mobs";
+                handleTop(sender, category);
+            }
+            case "tpchunk" -> {
+                if (!(sender instanceof Player player)) {
+                    plugin.getMessages().send(sender, "only-players", "&cЭта команда доступна только игрокам!");
+                    return true;
+                }
+                handleTpChunk(player, args);
+            }
             case "tps" -> sendCompactTps(sender);
             case "purge" -> {
                 String target = args.length > 1 ? args[1] : "all";
@@ -53,7 +90,7 @@ public class OptimizatorCommand implements CommandExecutor {
             case "recommend", "advisor", "tips" -> handleRecommendations(sender);
             case "toggle" -> {
                 if (args.length < 2) {
-                    sender.sendMessage(FormatUtils.colorize("&cИспользование: /" + label + " toggle <distance|memory|entities|redstone|explosions|chunks|monitoring>"));
+                    sender.sendMessage(FormatUtils.colorize("&cИспользование: /" + label + " toggle <distance|memory|entities|redstone|explosions|chunks|elytra|hopper|afk|tasks|vehicle|monitoring>"));
                     return true;
                 }
                 handleToggle(sender, args[1]);
@@ -121,6 +158,56 @@ public class OptimizatorCommand implements CommandExecutor {
         sender.sendMessage(plugin.getMessages().get("status-footer", "&b&m--------------------------------------------"));
     }
 
+    private void handleTop(CommandSender sender, String category) {
+        List<LagDetectorEngine.ChunkLagInfo> top = plugin.getLagDetectorEngine().getTopLagChunks(category, 10);
+        sender.sendMessage(plugin.getMessages().get("top-header", "&b&m----------------&r &6&lТОП-10 НАГРУЖЕННЫХ ЧАНКОВ &b&m----------------"));
+
+        if (top.isEmpty()) {
+            sender.sendMessage(FormatUtils.colorize("&7Нет загруженных чанков для анализа."));
+        } else {
+            for (int i = 0; i < top.size(); i++) {
+                LagDetectorEngine.ChunkLagInfo c = top.get(i);
+                sender.sendMessage(plugin.getMessages().get("top-format",
+                        "&e#{rank} &7Мир: &b{world}&7, Чанк: &e[{chunk_x}, {chunk_z}] &7(X: {block_x}, Z: {block_z}) | &fСущностей: &e{entities} &7(Мобов: &c{mobs}&7, Тайл-блоков: &6{tiles}&7)",
+                        "{rank}", String.valueOf(i + 1),
+                        "{world}", c.worldName,
+                        "{chunk_x}", String.valueOf(c.chunkX),
+                        "{chunk_z}", String.valueOf(c.chunkZ),
+                        "{block_x}", String.valueOf(c.getBlockX()),
+                        "{block_z}", String.valueOf(c.getBlockZ()),
+                        "{entities}", String.valueOf(c.totalEntities),
+                        "{mobs}", String.valueOf(c.monsters),
+                        "{tiles}", String.valueOf(c.tileEntities)));
+            }
+        }
+
+        sender.sendMessage(plugin.getMessages().get("top-footer", "&7Используйте &e/opti tpchunk <мир> <chunkX> <chunkZ> &7для телепортации к чанку."));
+    }
+
+    private void handleTpChunk(Player player, String[] args) {
+        if (args.length < 4) {
+            player.sendMessage(FormatUtils.colorize("&cИспользование: /opti tpchunk <мир> <chunkX> <chunkZ>"));
+            return;
+        }
+
+        String worldName = args[1];
+        World world = Bukkit.getWorld(worldName);
+        if (world == null) {
+            player.sendMessage(FormatUtils.colorize("&cМир '" + worldName + "' не найден!"));
+            return;
+        }
+
+        try {
+            int cx = Integer.parseInt(args[2]);
+            int cz = Integer.parseInt(args[3]);
+            Location target = plugin.getLagDetectorEngine().getChunkCenter(world, cx, cz);
+            player.teleport(target);
+            player.sendMessage(FormatUtils.colorize(plugin.getMessages().getPrefix() + "&aТелепортация в центр чанка &e[" + cx + ", " + cz + "] &aв мире &b" + worldName + "&a!"));
+        } catch (NumberFormatException e) {
+            player.sendMessage(FormatUtils.colorize("&cКоординаты чанка должны быть числами!"));
+        }
+    }
+
     private void sendCompactTps(CommandSender sender) {
         double[] tps = PaperCompatibility.getTPS();
         double mspt = PaperCompatibility.getMSPT();
@@ -164,7 +251,6 @@ public class OptimizatorCommand implements CommandExecutor {
     private void handleGc(CommandSender sender) {
         plugin.getMessages().send(sender, "gc-start", "&7Запуск оптимизации оперативной памяти и сборщика мусора...");
 
-        // Выгрузка неактивных чанков синхронно в главном потоке для безопасности
         MemoryOptimizerEngine.GcResult res = plugin.getMemoryOptimizerEngine().runManualGc();
         plugin.getMessages().send(sender, "gc-success", "&aОчистка памяти завершена! Освобождено: &e{freed} MB &7(Было: {before}MB -> Стало: {after}MB).",
                 "{freed}", String.valueOf(res.freedMb),
@@ -201,7 +287,7 @@ public class OptimizatorCommand implements CommandExecutor {
                     "{mspt}", FormatUtils.formatMspt(avgMspt),
                     "{ram}", String.valueOf(ramPercent),
                     "{stability}", String.format("%.1f", stability));
-        }, 100L); // 5 секунд = 100 тиков
+        }, 100L);
     }
 
     private void handleRecommendations(CommandSender sender) {
@@ -257,6 +343,31 @@ public class OptimizatorCommand implements CommandExecutor {
                 newState = !cfg.isChunksEnabled();
                 cfg.setChunksEnabled(newState);
             }
+            case "elytra", "speed" -> {
+                name = "Ограничение скорости полёта";
+                newState = !cfg.isElytraThrottlerEnabled();
+                cfg.setElytraThrottlerEnabled(newState);
+            }
+            case "hopper", "hoppers" -> {
+                name = "Оптимизация воронок";
+                newState = !cfg.isHopperOptimizerEnabled();
+                cfg.setHopperOptimizerEnabled(newState);
+            }
+            case "afk" -> {
+                name = "Оптимизация AFK-игроков";
+                newState = !cfg.isAfkSaverEnabled();
+                cfg.setAfkSaverEnabled(newState);
+            }
+            case "tasks", "autoclean" -> {
+                name = "Автоматические задачи";
+                newState = !cfg.isAutoTasksEnabled();
+                cfg.setAutoTasksEnabled(newState);
+            }
+            case "vehicle", "vehicles" -> {
+                name = "Защита от спама транспортом";
+                newState = !cfg.isVehicleProtectorEnabled();
+                cfg.setVehicleProtectorEnabled(newState);
+            }
             case "monitoring" -> {
                 name = "Мониторинг";
                 newState = !cfg.isMonitoringEnabled();
@@ -265,7 +376,7 @@ public class OptimizatorCommand implements CommandExecutor {
             default -> {
                 plugin.getMessages().send(sender, "module-not-found", "&cМодуль '{module}' не найден. Доступные: {modules}",
                         "{module}", module,
-                        "{modules}", "distance, memory, entities, redstone, explosions, chunks, monitoring");
+                        "{modules}", "distance, memory, entities, redstone, explosions, chunks, elytra, hopper, afk, tasks, vehicle, monitoring");
                 return;
             }
         }
@@ -287,9 +398,13 @@ public class OptimizatorCommand implements CommandExecutor {
 
     private void sendHelp(CommandSender sender, String label) {
         sender.sendMessage(FormatUtils.colorize("&b&m----------------&r &b&lКОМАНДЫ ОПТИМИЗАТОРА &b&m----------------"));
+        sender.sendMessage(FormatUtils.colorize("&e/" + label + " menu &7- Открыть графическое GUI-меню управления"));
+        sender.sendMessage(FormatUtils.colorize("&e/" + label + " hud &7- Включить/выключить живой ActionBar HUD монитор"));
+        sender.sendMessage(FormatUtils.colorize("&e/" + label + " top [mobs|tiles|entities] &7- Топ-10 самых нагруженных чанков"));
+        sender.sendMessage(FormatUtils.colorize("&e/" + label + " tpchunk <мир> <cx> <cz> &7- Телепортация в центр чанка"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " status &7- Полная статистика TPS, RAM, чанков и сущностей"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " tps &7- Быстрый просмотр TPS и памяти в чате"));
-        sender.sendMessage(FormatUtils.colorize("&e/" + label + " purge [items|mobs|monsters|animals|projectiles|all] &7- Очистка сущностей"));
+        sender.sendMessage(FormatUtils.colorize("&e/" + label + " purge [items|mobs|monsters|animals|projectiles|all] &7- Очистка"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " unload &7- Выгрузка неактивных чанков"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " gc &7- Очистка оперативной памяти (Garbage Collection)"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " benchmark &7- Экспресс-тест стабильности сервера (5 сек)"));
