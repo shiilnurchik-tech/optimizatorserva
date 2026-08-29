@@ -5,11 +5,8 @@ plugins {
 group = 'ru.optimizator'
 version = '2.0.0'
 
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
+sourceCompatibility = JavaVersion.VERSION_17
+targetCompatibility = JavaVersion.VERSION_17
 
 repositories {
     mavenCentral()
@@ -31,7 +28,9 @@ dependencies {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 17
+    if (JavaVersion.current().isJava10Compatible()) {
+        options.release.set(17)
+    }
 }
 
 processResources {
