@@ -5,6 +5,7 @@ api-version: '1.18'
 author: shiilnurchik-tech
 description: Комплексный плагин оптимизации сервера Paper/Purpur/Spigot (RAM, TPS, Чанки, Мобы, Редстоун)
 website: https://github.com/shiilnurchik-tech/optimizatorserva
+prefix: Optimizator
 
 commands:
   optimizator:

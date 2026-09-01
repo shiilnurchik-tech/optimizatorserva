@@ -40,7 +40,7 @@ processResources {
         project: [version: version]
     ]
     inputs.properties props
-    filesMatching(['plugin.yml', 'paper-plugin.yml']) {
+    filesMatching(['plugin.yml']) {
         expand props
     }
 }
