@@ -1,0 +1,72 @@
+# Оптимизированные настройки paper-world-defaults.yml (Paper 1.19 - 1.21+)
+chunks:
+  auto-save-interval: 6000
+  delay-chunk-unloads-by: 5s
+  entity-per-chunk-save-limit:
+    arrow: 16
+    ender_pearl: 8
+    experience_orb: 16
+    snowball: 8
+  fixed-chunk-inhabited-time: -1
+  flush-regions-on-save: false
+  max-auto-save-chunks-per-tick: 8
+  prevent-moving-into-unloaded-chunks: true
+
+entities:
+  armor-stands:
+    do-collision-entity-lookups: false
+    tick: false
+  behavior:
+    disable-chest-cat-detection: true
+    spawner-nerfed-mobs-should-jump: false
+  spawning:
+    all-chunks-are-slime-chunks: false
+    count-all-mobs-for-spawning: false
+    despawn-ranges:
+      ambient:
+        hard: 72
+        soft: 28
+      axolotls:
+        hard: 72
+        soft: 28
+      creature:
+        hard: 72
+        soft: 28
+      misc:
+        hard: 72
+        soft: 28
+      monster:
+        hard: 96
+        soft: 28
+      underground_water_creature:
+        hard: 72
+        soft: 28
+      water_ambient:
+        hard: 56
+        soft: 24
+      water_creature:
+        hard: 72
+        soft: 28
+    non-player-arrow-despawn-rate: 60
+    creative-arrow-despawn-rate: 60
+
+tick-rates:
+  behavior:
+    villager:
+      validatenearbypoi: 60
+      acquirepoi: 120
+  sensor:
+    villager:
+      secondarypoisensor: 80
+      nearestbedsensor: 80
+      villagerbabiessensor: 40
+      playersensor: 40
+      nearestlivingentitysensor: 40
+  mob-spawner: 2
+  container-update-tick-rate: 2
+  grass-spread: 4
+
+redstone-implementation: ALTERNATE_CURRENT
+misc:
+  redstone-implementation: ALTERNATE_CURRENT
+  update-pathfinding-on-block-update: false

@@ -1,0 +1,184 @@
+# ============================================================================== #
+#                     OPTIMIZATOR SERVER - CONFIGURATION                         #
+#   Продвинутый плагин оптимизации Paper / Purpur / Spigot серверов             #
+#   Максимальный TPS (20.0), минимальное потребление RAM, защита от лагов        #
+# ============================================================================== #
+
+# Общие настройки
+general:
+  prefix: "&8[&b&lOptimizator&8] &r"
+  debug: false
+  language: "ru"
+  check-interval-seconds: 5
+
+# Мониторинг производительности и автоматические оповещения
+monitoring:
+  enabled: true
+  low-tps-threshold: 16.5
+  critical-tps-threshold: 14.0
+  high-ram-threshold-percent: 88.0
+  high-mspt-threshold: 48.0
+  notify-admins: true
+  notify-console: true
+  notification-cooldown-seconds: 60
+
+# ============================================================================== #
+#                   ДИНАМИЧЕСКАЯ ДИСТАНЦИЯ ПРОРИСОВКИ И СИМУЛЯЦИИ                #
+# ============================================================================== #
+dynamic-distance:
+  enabled: true
+  adjust-interval-seconds: 10
+  target-tps: 19.5
+  view-distance:
+    min: 4
+    max: 10
+    default: 8
+  simulation-distance:
+    min: 3
+    max: 8
+    default: 6
+
+# ============================================================================== #
+#                       ОПТИМИЗАЦИЯ ОПЕРАТИВНОЙ ПАМЯТИ (RAM)                     #
+# ============================================================================== #
+memory-optimizer:
+  enabled: true
+  periodic-cleanup-minutes: 5
+  unload-unused-chunks: true
+  clear-entity-caches: true
+  emergency-gc:
+    enabled: true
+    ram-trigger-percent: 92.0
+    min-interval-seconds: 300
+
+# ============================================================================== #
+#                    ОПТИМИЗАЦИЯ СУЩНОСТЕЙ (MOBS / ITEMS / AI)                   #
+# ============================================================================== #
+entity-optimizer:
+  enabled: true
+
+  # Лимиты сущностей на один чанк
+  chunk-limits:
+    enabled: true
+    monsters: 15
+    animals: 12
+    water-mobs: 5
+    ambient: 3
+    villagers: 10
+    projectiles: 20
+    dropped-items: 25
+    armor-stands: 10
+    boats-and-minecarts: 6
+    remove-excess-on-spawn: true
+
+  # AI Троттлинг
+  ai-throttler:
+    enabled: true
+    disable-ai-distance: 28.0
+    disable-ai-in-holes: true
+    bypass-named-mobs: true
+    bypass-leashed-or-vehicles: true
+
+  # Статичные сущности
+  static-entities:
+    disable-armor-stand-ticking: true
+    limit-item-frames-per-chunk: 32
+
+  # Авто-стакинг и очистка выброшенных предметов
+  item-merger:
+    enabled: true
+    merge-radius: 4.5
+    fast-despawn:
+      enabled: true
+      despawn-seconds: 30
+      items:
+        - DIRT
+        - COBBLESTONE
+        - NETHERRACK
+        - GRAVEL
+        - WHEAT_SEEDS
+        - ARROW
+        - ROTTEN_FLESH
+        - POISONOUS_POTATO
+        - SHORT_GRASS
+        - STONE
+
+  projectiles:
+    remove-stuck-arrows-ticks: 100
+    clean-idle-tridents: true
+
+# ============================================================================== #
+#                 ОПТИМИЗАЦИЯ РЕДСТОУНА И ЛАГ-МАШИН (ANTI-LAG-MACHINE)            #
+# ============================================================================== #
+redstone-optimizer:
+  enabled: true
+  fast-clock-detector:
+    enabled: true
+    max-pulses-per-2-seconds: 14
+    action: "CANCEL"
+    notify-admins: true
+  liquid-physics:
+    throttle-rapid-updates: true
+    max-liquid-spread-per-chunk-per-sec: 120
+
+# ============================================================================== #
+#                     ОПТИМИЗАЦИЯ ВЗРЫВОВ И TNT (TNT THROTTLER)                  #
+# ============================================================================== #
+explosions:
+  enabled: true
+  max-primed-tnt-per-chunk: 16
+  limit-particles: true
+  optimize-block-damage: true
+
+# ============================================================================== #
+#                     ОПТИМИЗАЦИЯ ЧАНКОВ (CHUNK MANAGER)                         #
+# ============================================================================== #
+chunks:
+  enabled: true
+  unload-uninhabited-chunks: true
+  unload-check-interval-seconds: 60
+
+# ============================================================================== #
+#      ЗАЩИТА ОТ ПЕРЕГРУЗКИ ГЕНЕРАЦИИ ЧАНКОВ (ELYTRA & SPEED THROTTLER)          #
+# ============================================================================== #
+elytra-throttler:
+  # Мягкое ограничение скорости полёта только во время просадок TPS
+  enabled: true
+  # Порог TPS, ниже которого включается защита
+  tps-threshold: 17.5
+  # Максимальная скорость полёта при лагах (1.0 = обычная, 1.25 = быстрая)
+  max-speed: 1.25
+
+# ============================================================================== #
+#               ОПТИМИЗАЦИЯ ВОРОНОК И СКЛАДОВ (HOPPER OPTIMIZER)                 #
+# ============================================================================== #
+hopper-optimizer:
+  enabled: true
+  # Минимальная задержка между передачами предметов воронкой (в миллисекундах)
+  transfer-cooldown-ms: 250
+
+# ============================================================================== #
+#                     ОПТИМИЗАЦИЯ AFK-ИГРОКОВ (AFK SAVER)                        #
+# ============================================================================== #
+afk-saver:
+  enabled: true
+  # Время бездействия в секундах, после которого игрок считается AFK (180 сек = 3 мин)
+  afk-timeout-seconds: 180
+
+# ============================================================================== #
+#             АВТОМАТИЧЕСКИЕ ЗАДАЧИ ПО РАСПИСАНИЮ (AUTO TASKS)                   #
+# ============================================================================== #
+auto-tasks:
+  enabled: true
+  # Интервал автоочистки предметов на земле (в минутах)
+  cleanup-interval-minutes: 15
+  # Отправлять предупреждения в чат за 60, 30, 10 и 3 секунды до очистки
+  announce-warnings: true
+
+# ============================================================================== #
+#           ЗАЩИТА ОТ СПАМА ТРАНСПОРТОМ (VEHICLE CRASH PROTECTOR)                #
+# ============================================================================== #
+vehicle-protector:
+  enabled: true
+  # Максимум лодок/вагонеток в радиусе 1.5 блоков
+  max-vehicles-per-block: 3
