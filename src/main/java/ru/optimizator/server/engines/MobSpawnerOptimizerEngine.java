@@ -4,7 +4,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.Chunk;
 import org.bukkit.World;
 import org.bukkit.block.BlockState;
-import org.bukkit.block.Spawner;
+import org.bukkit.block.CreatureSpawner;
 import ru.optimizator.server.OptimizatorPlugin;
 import ru.optimizator.server.config.ConfigManager;
 
@@ -50,9 +50,9 @@ public class MobSpawnerOptimizerEngine {
                     continue;
                 }
 
-                List<Spawner> spawners = new ArrayList<>();
+                List<CreatureSpawner> spawners = new ArrayList<>();
                 for (BlockState tile : tiles) {
-                    if (tile instanceof Spawner spawner) {
+                    if (tile instanceof CreatureSpawner spawner) {
                         spawners.add(spawner);
                     }
                 }
@@ -64,7 +64,7 @@ public class MobSpawnerOptimizerEngine {
                 // Глушат избыточные спавнеры: устанавливаем большую задержку до следующего спавна
                 int excess = spawners.size() - maxSpawners;
                 for (int i = 0; i < excess; i++) {
-                    Spawner spawner = spawners.get(i);
+                    CreatureSpawner spawner = spawners.get(i);
                     try {
                         spawner.setDelay(60000);
                     } catch (Exception ignored) {

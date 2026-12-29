@@ -37,8 +37,10 @@ jobs:
           rc=$?
           echo "EXIT_CODE=$rc" >> /tmp/build.log
           if [ $rc -ne 0 ]; then
-            echo "## BUILD FAILED — last 80 lines of log:" >> $GITHUB_STEP_SUMMARY
-            tail -80 /tmp/build.log >> $GITHUB_STEP_SUMMARY
+            echo "::error::===== BUILD FAILED (exit $rc) — log tail ====="
+            while IFS= read -r line; do
+              printf '::error::%s\n' "$line"
+            done < <(tail -120 /tmp/build.log)
           fi
           exit $rc
 
