@@ -55,7 +55,9 @@ jobs:
           mkdir -p release
           cp build/libs/*.jar release/
           cd release
-          zip -r "../OptimizatorServer-${VERSION}.zip" .
+          python3 -c "import zipfile,os; z=zipfile.ZipFile('../OptimizatorServer-${VERSION}.zip','w',zipfile.ZIP_DEFLATED); [z.write(f) for f in os.listdir('.') if os.path.isfile(f)]; z.close()"
+          cd ..
+          ls -la "OptimizatorServer-${VERSION}.zip"
 
       - name: Upload plugin JAR artifact
         uses: actions/upload-artifact@v4
