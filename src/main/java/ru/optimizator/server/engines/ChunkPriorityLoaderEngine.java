@@ -49,7 +49,7 @@ public class ChunkPriorityLoaderEngine {
                             continue;
                         }
                         try {
-                            world.getChunk(tx, tz);
+                            world.getChunkAt(tx, tz);
                             loaded++;
                         } catch (Exception ignored) {
                         }

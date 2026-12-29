@@ -31,8 +31,8 @@ public class AntiCheatListener implements Listener {
 
     @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
     public void onProjectileLaunch(ProjectileLaunchEvent event) {
-        if (event.getEntity() instanceof Projectile projectile
-                && plugin.getProjectileSpamAntiCheatEngine().checkProjectileLaunch(projectile)) {
+        Projectile projectile = event.getEntity();
+        if (plugin.getProjectileSpamAntiCheatEngine().checkProjectileLaunch(projectile)) {
             event.setCancelled(true);
         }
     }

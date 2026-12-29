@@ -42,7 +42,7 @@ jobs:
         if: failure()
         run: |
           echo "::error::===== BUILD FAILED — compile error lines ====="
-          tail -300 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' | grep -iE "error|fail|exception|cannot find symbol|incompatible" | while IFS= read -r line; do
+          tail -300 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' | grep -iE "error|symbol|location|incompatible|subtype|cannot find" | while IFS= read -r line; do
             [ -z "$line" ] && continue
             esc="${line//\\/%5C}"
             esc="${esc//\%/%25}"

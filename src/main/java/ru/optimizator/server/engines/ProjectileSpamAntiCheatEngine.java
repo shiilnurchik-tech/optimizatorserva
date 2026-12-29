@@ -1,8 +1,8 @@
 package ru.optimizator.server.engines;
 
-import org.bukkit.entity.Entity;
 import org.bukkit.entity.Player;
 import org.bukkit.entity.Projectile;
+import org.bukkit.entity.ProjectileSource;
 import ru.optimizator.server.OptimizatorPlugin;
 import ru.optimizator.server.config.ConfigManager;
 import ru.optimizator.server.utils.FormatUtils;
@@ -36,7 +36,7 @@ public class ProjectileSpamAntiCheatEngine {
             return false;
         }
 
-        Entity shooter = projectile.getShooter();
+        ProjectileSource shooter = projectile.getShooter();
         if (!(shooter instanceof Player player)) {
             return false;
         }
