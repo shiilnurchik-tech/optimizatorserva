@@ -47,6 +47,26 @@ public class OptimizatorPlugin extends JavaPlugin {
     private AutoTaskScheduler autoTaskScheduler;
     private VehicleProtectorEngine vehicleProtectorEngine;
 
+    // New engines: Mob Lag Machine Protector
+    private MobSpawnerOptimizerEngine mobSpawnerOptimizerEngine;
+    private MobHotspotDetectorEngine mobHotspotDetectorEngine;
+    private MobDespawnOptimizerEngine mobDespawnOptimizerEngine;
+
+    // New engines: Anti-Cheat
+    private ItemSpamAntiCheatEngine itemSpamAntiCheatEngine;
+    private ProjectileSpamAntiCheatEngine projectileSpamAntiCheatEngine;
+    private PlayerActionRateLimiterEngine playerActionRateLimiterEngine;
+
+    // New engines: Chunk Protector
+    private ChunkLoadThrottlerEngine chunkLoadThrottlerEngine;
+    private ChunkPriorityLoaderEngine chunkPriorityLoaderEngine;
+    private ChunkForceLoadProtectorEngine chunkForceLoadProtectorEngine;
+
+    // New engines: Client Optimizer
+    private PlayerLagDetectorEngine playerLagDetectorEngine;
+    private ParticleDisablerEngine particleDisablerEngine;
+    private ClientEffectOptimizerEngine clientEffectOptimizerEngine;
+
     // Scheduled Tasks
     private final List<BukkitTask> activeTasks = new ArrayList<>();
 
@@ -85,6 +105,26 @@ public class OptimizatorPlugin extends JavaPlugin {
         this.afkSaverEngine = new AfkSaverEngine(this);
         this.autoTaskScheduler = new AutoTaskScheduler(this);
         this.vehicleProtectorEngine = new VehicleProtectorEngine(this);
+
+        // Инициализация новых движков: моб-лаг-машины
+        this.mobSpawnerOptimizerEngine = new MobSpawnerOptimizerEngine(this);
+        this.mobHotspotDetectorEngine = new MobHotspotDetectorEngine(this);
+        this.mobDespawnOptimizerEngine = new MobDespawnOptimizerEngine(this);
+
+        // Инициализация новых движков: античиты
+        this.itemSpamAntiCheatEngine = new ItemSpamAntiCheatEngine(this);
+        this.projectileSpamAntiCheatEngine = new ProjectileSpamAntiCheatEngine(this);
+        this.playerActionRateLimiterEngine = new PlayerActionRateLimiterEngine(this);
+
+        // Инициализация новых движков: анти-нагрузка чанков
+        this.chunkLoadThrottlerEngine = new ChunkLoadThrottlerEngine(this);
+        this.chunkPriorityLoaderEngine = new ChunkPriorityLoaderEngine(this);
+        this.chunkForceLoadProtectorEngine = new ChunkForceLoadProtectorEngine(this);
+
+        // Инициализация новых движков: клиентская оптимизация
+        this.playerLagDetectorEngine = new PlayerLagDetectorEngine(this);
+        this.particleDisablerEngine = new ParticleDisablerEngine(this);
+        this.clientEffectOptimizerEngine = new ClientEffectOptimizerEngine(this);
 
         this.autoTaskScheduler.start();
 
@@ -149,6 +189,7 @@ public class OptimizatorPlugin extends JavaPlugin {
         pm.registerEvents(new PlayerActivityListener(this), this);
         pm.registerEvents(new HopperListener(this), this);
         pm.registerEvents(new VehicleListener(this), this);
+        pm.registerEvents(new AntiCheatListener(this), this);
     }
 
     private void registerCommands() {
@@ -189,6 +230,40 @@ public class OptimizatorPlugin extends JavaPlugin {
 
         // 7. Проверка AFK игроков (каждые 10 секунд)
         activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> afkSaverEngine.tick(), 140L, 200L));
+
+        // 8. Моб-лаг-машина: лимит спавнеров на чанк (каждые 10 секунд)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> mobSpawnerOptimizerEngine.tick(), 200L, 200L));
+
+        // 9. Моб-лаг-машина: детекция горячих чанков (каждые 5 секунд)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> mobHotspotDetectorEngine.tick(), 100L, 100L));
+
+        // 10. Моб-лаг-машина: агрессивный десант мобов вне радиуса (каждые 5 секунд)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> mobDespawnOptimizerEngine.tick(), 120L, 100L));
+
+        // 11. Анти-нагрузка чанков: приоритетная/плавная загрузка (каждые 2 секунды)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> chunkPriorityLoaderEngine.tick(), 40L, 40L));
+
+        // 12. Анти-нагрузка чанков: защита от фантомных force-load чанков (каждые 10 секунд)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> chunkForceLoadProtectorEngine.tick(), 200L, 200L));
+
+        // 13. Анти-нагрузка чанков: нормализация троттла загрузки (каждые 5 секунд)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> chunkLoadThrottlerEngine.tick(), 100L, 100L));
+
+        // 14. Клиентская оптимизация: детектор лага игрока (каждые 2 секунды)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> playerLagDetectorEngine.tick(), 40L, 40L));
+
+        // 15. Клиентская оптимизация: отключение частиц для лагающих (каждые 2 секунды)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> particleDisablerEngine.tick(), 45L, 40L));
+
+        // 16. Клиентская оптимизация: снижение эффектов для лагающих (каждые 2 секунды)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> clientEffectOptimizerEngine.tick(), 50L, 40L));
+
+        // 17. Очистка истории античитов (каждые 5 секунд)
+        activeTasks.add(Bukkit.getScheduler().runTaskTimer(this, () -> {
+            itemSpamAntiCheatEngine.cleanup();
+            projectileSpamAntiCheatEngine.cleanup();
+            playerActionRateLimiterEngine.cleanup();
+        }, 110L, 100L));
     }
 
     private void cancelScheduledTasks() {
@@ -213,6 +288,10 @@ public class OptimizatorPlugin extends JavaPlugin {
         getLogger().info(" Оптимизация воронок: " + (configManager.isHopperOptimizerEnabled() ? "ВКЛ" : "ВЫКЛ"));
         getLogger().info(" AFK Saver: " + (configManager.isAfkSaverEnabled() ? "ВКЛ" : "ВЫКЛ"));
         getLogger().info(" Автоматические задачи: " + (configManager.isAutoTasksEnabled() ? "ВКЛ" : "ВЫКЛ"));
+        getLogger().info(" Защита от моб-лаг-машин: " + (configManager.isMobLagMachineEnabled() ? "ВКЛ" : "ВЫКЛ"));
+        getLogger().info(" Античит-защита: " + (configManager.isAntiCheatEnabled() ? "ВКЛ" : "ВЫКЛ"));
+        getLogger().info(" Анти-нагрузка чанков: " + (configManager.isChunkProtectorEnabled() ? "ВКЛ" : "ВЫКЛ"));
+        getLogger().info(" Клиентская оптимизация (частицы/эффекты): " + (configManager.isClientOptimizerEnabled() ? "ВКЛ" : "ВЫКЛ"));
         getLogger().info("=================================================");
     }
 
@@ -234,4 +313,24 @@ public class OptimizatorPlugin extends JavaPlugin {
     public AfkSaverEngine getAfkSaverEngine() { return afkSaverEngine; }
     public AutoTaskScheduler getAutoTaskScheduler() { return autoTaskScheduler; }
     public VehicleProtectorEngine getVehicleProtectorEngine() { return vehicleProtectorEngine; }
+
+    // Getters — Mob Lag Machine Protector
+    public MobSpawnerOptimizerEngine getMobSpawnerOptimizerEngine() { return mobSpawnerOptimizerEngine; }
+    public MobHotspotDetectorEngine getMobHotspotDetectorEngine() { return mobHotspotDetectorEngine; }
+    public MobDespawnOptimizerEngine getMobDespawnOptimizerEngine() { return mobDespawnOptimizerEngine; }
+
+    // Getters — Anti-Cheat
+    public ItemSpamAntiCheatEngine getItemSpamAntiCheatEngine() { return itemSpamAntiCheatEngine; }
+    public ProjectileSpamAntiCheatEngine getProjectileSpamAntiCheatEngine() { return projectileSpamAntiCheatEngine; }
+    public PlayerActionRateLimiterEngine getPlayerActionRateLimiterEngine() { return playerActionRateLimiterEngine; }
+
+    // Getters — Chunk Protector
+    public ChunkLoadThrottlerEngine getChunkLoadThrottlerEngine() { return chunkLoadThrottlerEngine; }
+    public ChunkPriorityLoaderEngine getChunkPriorityLoaderEngine() { return chunkPriorityLoaderEngine; }
+    public ChunkForceLoadProtectorEngine getChunkForceLoadProtectorEngine() { return chunkForceLoadProtectorEngine; }
+
+    // Getters — Client Optimizer
+    public PlayerLagDetectorEngine getPlayerLagDetectorEngine() { return playerLagDetectorEngine; }
+    public ParticleDisablerEngine getParticleDisablerEngine() { return particleDisablerEngine; }
+    public ClientEffectOptimizerEngine getClientEffectOptimizerEngine() { return clientEffectOptimizerEngine; }
 }

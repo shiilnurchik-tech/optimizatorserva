@@ -31,7 +31,8 @@ public class OptimizatorTabCompleter implements TabCompleter {
 
     private static final List<String> MODULES = Arrays.asList(
             "distance", "memory", "entities", "redstone", "explosions", "chunks",
-            "elytra", "hopper", "afk", "tasks", "vehicle", "monitoring"
+            "elytra", "hopper", "afk", "tasks", "vehicle", "moblag", "anticheat",
+            "chunkprot", "client", "monitoring"
     );
 
     @Override

@@ -14,6 +14,18 @@ ru:
   alert-speed-throttled: "&6[Оптимизация] &7Скорость полёта временно ограничена из-за просадки TPS сервера."
   alert-vehicle-limit: "&c[Защита] &7Превышен лимит лодок/вагонеток в одном блоке (максимум: &e{max}&7)!"
 
+  # Античит-оповещения
+  alert-item-spam: "&c[Античит] &7Слишком много выброшенных предметов за короткое время. Выброс заблокирован!"
+  alert-projectile-spam: "&c[Античит] &7Слишком много снарядов за короткое время. Запуск заблокирован!"
+  alert-action-rate: "&c[Античит] &7Слишком быстрое выполнение действий. Действие заблокировано!"
+
+  # Анти-нагрузка чанков
+  alert-chunk-throttled: "&6[Оптимизация] &7Загрузка чанков временно ограничена для предотвращения перегрузки сервера."
+
+  # Клиентская оптимизация (частицы/эффекты)
+  alert-particle-disabled: "&6[Оптимизация] &7Отрисовка частиц временно снижена для предотвращения лага. Приветствуем оптимизацию клиента."
+  alert-effects-reduced: "&6[Оптимизация] &7Клиентские эффекты временно снижены для предотвращения лага."
+
   # Авто-задачи
   alert-auto-cleanup-warning: "&6[Очистка] &7Очистка выброшенных предметов через &e{seconds} сек&7..."
   alert-auto-cleanup-done: "&a[Очистка] &7Автоматическая очистка завершена! Удалено предметов: &e{items}&7, выгружено чанков: &e{chunks}&7 (&e{ms}мс&7)."
@@ -65,6 +77,18 @@ en:
   alert-redstone-clock: "&6&l[Redstone] &7Fast clock lag machine detected at &e{x}, {y}, {z} &7in world &b{world}&7. Signal throttled."
   alert-speed-throttled: "&6[Optimizer] &7Flight speed temporarily throttled due to low server TPS."
   alert-vehicle-limit: "&c[Protector] &7Vehicle limit per block exceeded (max: &e{max}&7)!"
+
+  # Anti-cheat alerts
+  alert-item-spam: "&c[Anti-Cheat] &7Too many items dropped in a short time. Drop blocked!"
+  alert-projectile-spam: "&c[Anti-Cheat] &7Too many projectiles in a short time. Launch blocked!"
+  alert-action-rate: "&c[Anti-Cheat] &7Actions performed too fast. Action blocked!"
+
+  # Anti-chunk-loading
+  alert-chunk-throttled: "&6[Optimizer] &7Chunk loading temporarily throttled to prevent server overload."
+
+  # Client-side optimization (particles/effects)
+  alert-particle-disabled: "&6[Optimizer] &7Particle rendering temporarily reduced to prevent lag."
+  alert-effects-reduced: "&6[Optimizer] &7Client effects temporarily reduced to prevent lag."
 
   alert-auto-cleanup-warning: "&6[Cleanup] &7Ground item cleanup in &e{seconds}s&7..."
   alert-auto-cleanup-done: "&a[Cleanup] &7Automatic cleanup complete! Items: &e{items}&7, Chunks: &e{chunks}&7 (&e{ms}ms&7)."

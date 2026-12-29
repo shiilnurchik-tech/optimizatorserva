@@ -88,13 +88,13 @@ public class OptimizatorCommand implements CommandExecutor {
             case "gc", "ram" -> handleGc(sender);
             case "benchmark", "bench" -> handleBenchmark(sender);
             case "recommend", "advisor", "tips" -> handleRecommendations(sender);
-            case "toggle" -> {
-                if (args.length < 2) {
-                    sender.sendMessage(FormatUtils.colorize("&cИспользование: /" + label + " toggle <distance|memory|entities|redstone|explosions|chunks|elytra|hopper|afk|tasks|vehicle|monitoring>"));
-                    return true;
+                case "toggle" -> {
+                    if (args.length < 2) {
+                        sender.sendMessage(FormatUtils.colorize("&cИспользование: /" + label + " toggle <distance|memory|entities|redstone|explosions|chunks|elytra|hopper|afk|tasks|vehicle|moblag|anticheat|chunkprot|client|monitoring>"));
+                        return true;
+                    }
+                    handleToggle(sender, args[1]);
                 }
-                handleToggle(sender, args[1]);
-            }
             case "reload" -> handleReload(sender);
             case "help" -> sendHelp(sender, label);
             default -> sender.sendMessage(FormatUtils.colorize("&cНеизвестная подкоманда! Используйте &e/" + label + " help &cдля списка команд."));
@@ -368,6 +368,26 @@ public class OptimizatorCommand implements CommandExecutor {
                 newState = !cfg.isVehicleProtectorEnabled();
                 cfg.setVehicleProtectorEnabled(newState);
             }
+            case "moblag", "mob-lag", "moblagmachine", "mobs-lag" -> {
+                name = "Защита от моб-лаг-машин";
+                newState = !cfg.isMobLagMachineEnabled();
+                cfg.setMobLagMachineEnabled(newState);
+            }
+            case "anticheat", "anti-cheat", "anticheats" -> {
+                name = "Античит-защита";
+                newState = !cfg.isAntiCheatEnabled();
+                cfg.setAntiCheatEnabled(newState);
+            }
+            case "chunkprot", "chunk-protector", "chunkprotector" -> {
+                name = "Анти-нагрузка чанков";
+                newState = !cfg.isChunkProtectorEnabled();
+                cfg.setChunkProtectorEnabled(newState);
+            }
+            case "client", "clientoptimizer", "client-optimizer" -> {
+                name = "Клиентская оптимизация (частицы/эффекты)";
+                newState = !cfg.isClientOptimizerEnabled();
+                cfg.setClientOptimizerEnabled(newState);
+            }
             case "monitoring" -> {
                 name = "Мониторинг";
                 newState = !cfg.isMonitoringEnabled();
@@ -376,7 +396,7 @@ public class OptimizatorCommand implements CommandExecutor {
             default -> {
                 plugin.getMessages().send(sender, "module-not-found", "&cМодуль '{module}' не найден. Доступные: {modules}",
                         "{module}", module,
-                        "{modules}", "distance, memory, entities, redstone, explosions, chunks, elytra, hopper, afk, tasks, vehicle, monitoring");
+                        "{modules}", "distance, memory, entities, redstone, explosions, chunks, elytra, hopper, afk, tasks, vehicle, moblag, anticheat, chunkprot, client, monitoring");
                 return;
             }
         }
@@ -410,6 +430,9 @@ public class OptimizatorCommand implements CommandExecutor {
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " benchmark &7- Экспресс-тест стабильности сервера (5 сек)"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " recommend &7- Рекомендации по оптимизации конфигов и Java"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " toggle <модуль> &7- Включение / выключение модулей на лету"));
+        sender.sendMessage(FormatUtils.colorize("&7   Модули: distance, memory, entities, redstone, explosions, chunks, elytra, hopper,"));
+        sender.sendMessage(FormatUtils.colorize("&7   afk, tasks, vehicle, moblag (моб-лаг-машины), anticheat, chunkprot (анти-нагрузка чанков),"));
+        sender.sendMessage(FormatUtils.colorize("&7   client (частицы/эффекты), monitoring"));
         sender.sendMessage(FormatUtils.colorize("&e/" + label + " reload &7- Перезагрузка конфигурации плагина"));
         sender.sendMessage(FormatUtils.colorize("&b&m--------------------------------------------------------"));
     }

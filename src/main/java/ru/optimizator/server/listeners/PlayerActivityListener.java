@@ -28,9 +28,18 @@ public class PlayerActivityListener implements Listener {
         if (event.getFrom().getBlockX() != event.getTo().getBlockX() ||
             event.getFrom().getBlockY() != event.getTo().getBlockY() ||
             event.getFrom().getBlockZ() != event.getTo().getBlockZ()) {
-            
+
             plugin.getAfkSaverEngine().recordActivity(player);
             plugin.getElytraThrottlerEngine().processPlayerMove(player);
+
+            // Анти-нагрузка чанков: отслеживаем переход границы чанка (без вызова загрузки чанка)
+            int fromCx = event.getFrom().getBlockX() >> 4;
+            int fromCz = event.getFrom().getBlockZ() >> 4;
+            int toCx = event.getTo().getBlockX() >> 4;
+            int toCz = event.getTo().getBlockZ() >> 4;
+            if (fromCx != toCx || fromCz != toCz) {
+                plugin.getChunkLoadThrottlerEngine().trackChunkCrossing(player);
+            }
         }
     }
 
