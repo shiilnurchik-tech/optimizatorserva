@@ -30,6 +30,9 @@ jobs:
           rm /tmp/gradle.zip
           echo "/opt/gradle-8.7/bin" >> $GITHUB_PATH
 
+      - name: Emit annotation test marker
+        run: echo "::error::ANNOTATION_TEST_MARKER_123"
+
       - name: Build with Gradle
         run: |
           set -o pipefail
