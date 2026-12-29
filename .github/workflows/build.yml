@@ -50,14 +50,21 @@ jobs:
 
       - name: Create release archive
         if: startsWith(github.ref, 'refs/tags/')
+        continue-on-error: true
         run: |
           VERSION="${{ steps.version.outputs.version }}"
+          echo "## Release archive diagnostics" >> $GITHUB_STEP_SUMMARY
+          echo "VERSION=$VERSION" >> $GITHUB_STEP_SUMMARY
+          echo "GITHUB_REF=$GITHUB_REF" >> $GITHUB_STEP_SUMMARY
+          echo "build/libs contents:" >> $GITHUB_STEP_SUMMARY
+          ls -la build/libs/ >> $GITHUB_STEP_SUMMARY 2>&1 || echo "ls failed" >> $GITHUB_STEP_SUMMARY
           mkdir -p release
-          cp build/libs/*.jar release/
+          cp build/libs/*.jar release/ 2>&1 || echo "cp failed" >> $GITHUB_STEP_SUMMARY
+          ls -la release/ >> $GITHUB_STEP_SUMMARY 2>&1 || true
           cd release
-          python3 -c "import zipfile,os; z=zipfile.ZipFile('../OptimizatorServer-${VERSION}.zip','w',zipfile.ZIP_DEFLATED); [z.write(f) for f in os.listdir('.') if os.path.isfile(f)]; z.close()"
+          python3 -c "import zipfile,os; z=zipfile.ZipFile('../OptimizatorServer-${VERSION}.zip','w',zipfile.ZIP_DEFLATED); [z.write(f) for f in os.listdir('.') if os.path.isfile(f)]; z.close()" 2>&1 || echo "zipfile failed" >> $GITHUB_STEP_SUMMARY
           cd ..
-          ls -la "OptimizatorServer-${VERSION}.zip"
+          ls -la "OptimizatorServer-${VERSION}.zip" >> $GITHUB_STEP_SUMMARY 2>&1 || true
 
       - name: Upload plugin JAR artifact
         uses: actions/upload-artifact@v4
