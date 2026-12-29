@@ -30,32 +30,27 @@ jobs:
           rm /tmp/gradle.zip
           echo "/opt/gradle-8.7/bin" >> $GITHUB_PATH
 
-      - name: Emit annotation test marker
-        run: echo "::error::ANNOTATION_TEST_MARKER_123"
-
       - name: Build with Gradle
         run: |
-          echo "::error::BUILD_STEP_MARKER_TOP"
           set -o pipefail
           gradle build --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
           rc=$?
           echo "EXIT_CODE=$rc" >> /tmp/build.log
-          if [ $rc -ne 0 ]; then
-            echo "::error::BUILD_FAILED_MARKER exit=$rc"
-            # Emit compile-error lines as workflow ::error:: annotations.
-            # Filter to lines that look like compiler errors; ANSI stripped,
-            # special characters escaped so the command format stays valid.
-            tail -300 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' | grep -iE "error|fail|exception|warning:|cannot find symbol|incompatible" | while IFS= read -r line; do
-              [ -z "$line" ] && continue
-              esc="${line//\\/%5C}"
-              esc="${esc//\%/%25}"
-              esc="${esc//$'\r'/}"
-              printf '::error::%s\n' "$esc"
-            done
-            echo "## BUILD FAILED — last 80 lines of log:" >> $GITHUB_STEP_SUMMARY
-            tail -80 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' >> $GITHUB_STEP_SUMMARY
-          fi
           exit $rc
+
+      - name: Surface build errors
+        if: failure()
+        run: |
+          echo "::error::===== BUILD FAILED — compile error lines ====="
+          tail -300 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' | grep -iE "error|fail|exception|cannot find symbol|incompatible" | while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            esc="${line//\\/%5C}"
+            esc="${esc//\%/%25}"
+            esc="${esc//$'\r'/}"
+            printf '::error::%s\n' "$esc"
+          done
+          echo "## BUILD FAILED — last 120 lines of log:" >> $GITHUB_STEP_SUMMARY
+          tail -120 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' >> $GITHUB_STEP_SUMMARY
 
       - name: Upload build log (always)
         if: always()
