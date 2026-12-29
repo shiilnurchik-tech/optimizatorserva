@@ -37,10 +37,18 @@ jobs:
           rc=$?
           echo "EXIT_CODE=$rc" >> /tmp/build.log
           if [ $rc -ne 0 ]; then
-            echo "::error::===== BUILD FAILED (exit $rc) — log tail ====="
-            while IFS= read -r line; do
-              printf '::error::%s\n' "$line"
-            done < <(tail -120 /tmp/build.log)
+            # Emit every log line as a workflow ::error:: annotation (ANSI stripped,
+            # special characters escaped so the command format stays valid).
+            tail -200 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' | while IFS= read -r line; do
+              [ -z "$line" ] && continue
+              esc="${line//\\/%5C}"
+              esc="${esc//\%/%25}"
+              esc="${esc//$'\r'/}"
+              printf '::error::%s\n' "$esc"
+            done
+            echo "::error::===== BUILD FAILED (exit $rc) — see annotations above ====="
+            echo "## BUILD FAILED — last 80 lines of log:" >> $GITHUB_STEP_SUMMARY
+            tail -80 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' >> $GITHUB_STEP_SUMMARY
           fi
           exit $rc
 
