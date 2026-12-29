@@ -36,6 +36,10 @@ jobs:
           gradle build --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
           rc=$?
           echo "EXIT_CODE=$rc" >> /tmp/build.log
+          if [ $rc -ne 0 ]; then
+            echo "## BUILD FAILED — last 80 lines of log:" >> $GITHUB_STEP_SUMMARY
+            tail -80 /tmp/build.log >> $GITHUB_STEP_SUMMARY
+          fi
           exit $rc
 
       - name: Upload build log (always)
