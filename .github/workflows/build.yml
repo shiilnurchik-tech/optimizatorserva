@@ -23,15 +23,19 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Make gradlew executable
-        run: chmod +x gradlew
+      - name: Install Gradle 8.7
+        run: |
+          curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          sudo unzip -q /tmp/gradle.zip -d /opt
+          rm /tmp/gradle.zip
+          echo "/opt/gradle-8.7/bin" >> $GITHUB_PATH
 
       - name: Build with Gradle
-        run: ./gradlew build --no-daemon
+        run: gradle build --no-daemon
 
       - name: Get version
         id: version
-        run: echo "version=$(grep -E '^version' build.gradle | head -1 | sed -E \"s/.*['\\\"]([^'\\\"]+)['\\\"].*/\\1/\")" >> $GITHUB_OUTPUT
+        run: echo "version=$(grep -E '^version' build.gradle | head -1 | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/")" >> $GITHUB_OUTPUT
 
       - name: Create release archive
         if: startsWith(github.ref, 'refs/tags/')
