@@ -32,9 +32,11 @@ jobs:
 
       - name: Build with Gradle
         run: |
+          set -o pipefail
           gradle build --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
-          echo "EXIT_CODE=${PIPESTATUS[0]}" >> /tmp/build.log
-          exit ${PIPESTATUS[0]}
+          rc=$?
+          echo "EXIT_CODE=$rc" >> /tmp/build.log
+          exit $rc
 
       - name: Upload build log (always)
         if: always()
