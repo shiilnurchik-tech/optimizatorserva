@@ -35,6 +35,7 @@ jobs:
 
       - name: Build with Gradle
         run: |
+          echo "::error::BUILD_STEP_MARKER_TOP"
           set -o pipefail
           gradle build --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
           rc=$?
