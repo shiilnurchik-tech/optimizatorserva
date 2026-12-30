@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'ru.optimizator'
-version = '2.1.0'
+version = '2.1.1'
 
 sourceCompatibility = JavaVersion.VERSION_17
 targetCompatibility = JavaVersion.VERSION_17
