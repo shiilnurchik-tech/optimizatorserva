@@ -56,6 +56,12 @@ public class OptimizatorGui implements Listener {
         inv.setItem(24, createModuleItem(Material.ELYTRA, "&bОграничение скорости полёта", cfg.isElytraThrottlerEnabled(), "Защита от перегрузки генерации чанков элитрами"));
         inv.setItem(25, createModuleItem(Material.HOPPER, "&bОптимизация воронок", cfg.isHopperOptimizerEnabled(), "Снижение проверок пустых воронок и контейнеров"));
 
+        // 2b. Дополнительные переключатели модулей (Слоты 28, 34, 35, 36)
+        inv.setItem(28, createModuleItem(Material.SPAWNER, "&bЗащита от моб-лаг-машин", cfg.isMobLagMachineEnabled(), "Лимит спавнеров, разборка горячих чанков, десант мобов"));
+        inv.setItem(34, createModuleItem(Material.SHIELD, "&bАнтичит-защита", cfg.isAntiCheatEnabled(), "Защита от спама предметов, снарядов и действий"));
+        inv.setItem(35, createModuleItem(Material.CHEST, "&bАнти-нагрузка чанков", cfg.isChunkProtectorEnabled(), "Троттл загрузки, приоритетная загрузка, force-load защита"));
+        inv.setItem(36, createModuleItem(Material.CAMPFIRE, "&bКлиентская оптимизация", cfg.isClientOptimizerEnabled(), "Отключение частиц и эффектов для лагающих игроков"));
+
         // 3. Быстрые действия (Слоты 29 - 33)
         inv.setItem(29, createItem(Material.LAVA_BUCKET, "&6Очистить выброшенные предметы", Arrays.asList("&7Удаляет мусорные предметы на земле", "", "&e▶ Нажмите для запуска")));
         inv.setItem(30, createItem(Material.IRON_SWORD, "&6Очистить враждебных мобов", Arrays.asList("&7Удаляет лишних монстров во всех мирах", "", "&e▶ Нажмите для запуска")));
@@ -180,6 +186,26 @@ public class OptimizatorGui implements Listener {
             }
             case 25 -> { // Hopper
                 cfg.setHopperOptimizerEnabled(!cfg.isHopperOptimizerEnabled());
+                open(player);
+                playSafeSound(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
+            }
+            case 28 -> { // Mob Lag Machine
+                cfg.setMobLagMachineEnabled(!cfg.isMobLagMachineEnabled());
+                open(player);
+                playSafeSound(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
+            }
+            case 34 -> { // Anti-Cheat
+                cfg.setAntiCheatEnabled(!cfg.isAntiCheatEnabled());
+                open(player);
+                playSafeSound(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
+            }
+            case 35 -> { // Chunk Protector
+                cfg.setChunkProtectorEnabled(!cfg.isChunkProtectorEnabled());
+                open(player);
+                playSafeSound(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
+            }
+            case 36 -> { // Client Optimizer
+                cfg.setClientOptimizerEnabled(!cfg.isClientOptimizerEnabled());
                 open(player);
                 playSafeSound(player, Sound.BLOCK_NOTE_BLOCK_PLING, 1.0f, 1.5f);
             }

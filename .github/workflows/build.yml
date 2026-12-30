@@ -1,0 +1,104 @@
+name: Build
+
+on:
+  push:
+    branches: [ main ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build OptimizatorServer (Java 17)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Gradle 8.7
+        run: |
+          curl -fsSL -o /tmp/gradle.zip https://services.gradle.org/distributions/gradle-8.7-bin.zip
+          sudo unzip -q /tmp/gradle.zip -d /opt
+          rm /tmp/gradle.zip
+          echo "/opt/gradle-8.7/bin" >> $GITHUB_PATH
+
+      - name: Build with Gradle
+        run: |
+          set -o pipefail
+          gradle build --no-daemon --stacktrace 2>&1 | tee /tmp/build.log
+          rc=$?
+          echo "EXIT_CODE=$rc" >> /tmp/build.log
+          exit $rc
+
+      - name: Surface build errors
+        if: failure()
+        run: |
+          echo "::error::===== BUILD FAILED — compile error lines ====="
+          tail -300 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' | grep -iE "error|symbol|location|incompatible|subtype|cannot find" | while IFS= read -r line; do
+            [ -z "$line" ] && continue
+            esc="${line//\\/%5C}"
+            esc="${esc//\%/%25}"
+            esc="${esc//$'\r'/}"
+            printf '::error::%s\n' "$esc"
+          done
+          echo "## BUILD FAILED — last 120 lines of log:" >> $GITHUB_STEP_SUMMARY
+          tail -120 /tmp/build.log | sed -E 's/\x1B\[[0-9;?]*[ -/]*[@-~]//g' >> $GITHUB_STEP_SUMMARY
+
+      - name: Upload build log (always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: /tmp/build.log
+          if-no-files-found: error
+
+      - name: Get version
+        id: version
+        run: echo "version=$(grep -E '^version' build.gradle | head -1 | sed -E "s/.*['\"]([^'\"]+)['\"].*/\1/")" >> $GITHUB_OUTPUT
+
+      - name: Create release archive
+        if: startsWith(github.ref, 'refs/tags/')
+        continue-on-error: true
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          echo "## Release archive diagnostics" >> $GITHUB_STEP_SUMMARY
+          echo "VERSION=$VERSION" >> $GITHUB_STEP_SUMMARY
+          echo "GITHUB_REF=$GITHUB_REF" >> $GITHUB_STEP_SUMMARY
+          echo "build/libs contents:" >> $GITHUB_STEP_SUMMARY
+          ls -la build/libs/ >> $GITHUB_STEP_SUMMARY 2>&1 || echo "ls failed" >> $GITHUB_STEP_SUMMARY
+          mkdir -p release
+          cp build/libs/*.jar release/ 2>&1 || echo "cp failed" >> $GITHUB_STEP_SUMMARY
+          ls -la release/ >> $GITHUB_STEP_SUMMARY 2>&1 || true
+          cd release
+          python3 -c "import zipfile,os; z=zipfile.ZipFile('../OptimizatorServer-${VERSION}.zip','w',zipfile.ZIP_DEFLATED); [z.write(f) for f in os.listdir('.') if os.path.isfile(f)]; z.close()" 2>&1 || echo "zipfile failed" >> $GITHUB_STEP_SUMMARY
+          cd ..
+          ls -la "OptimizatorServer-${VERSION}.zip" >> $GITHUB_STEP_SUMMARY 2>&1 || true
+
+      - name: Upload plugin JAR artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: OptimizatorServer-${{ steps.version.outputs.version }}
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/libs/*.jar
+            OptimizatorServer-${{ steps.version.outputs.version }}.zip
+          generate_release_notes: true
+          name: OptimizatorServer ${{ steps.version.outputs.version }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

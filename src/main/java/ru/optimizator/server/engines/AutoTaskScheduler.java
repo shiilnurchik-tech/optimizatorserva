@@ -46,7 +46,7 @@ public class AutoTaskScheduler {
 
         secondsUntilCleanup--;
 
-        // Оповещения перед очисткой
+        // Оповещения перед очисткой (по умолчанию отключены — без спама в чат)
         if (cfg.isAutoCleanupAnnounce()) {
             if (secondsUntilCleanup == 60) {
                 broadcastWarning(60);
@@ -76,12 +76,22 @@ public class AutoTaskScheduler {
         long start = System.currentTimeMillis();
         EntityOptimizerEngine.PurgeResult result = plugin.getEntityOptimizerEngine().purgeEntities("items");
         int unloadedChunks = plugin.getMemoryOptimizerEngine().unloadInactiveChunks();
+
+        // Очистка мобов: только в регионе global от WorldGuard (без NPC и голограмм)
+        int mobsRemoved = 0;
+        if (cfg.isAutoCleanupMobsEnabled()) {
+            EntityOptimizerEngine.PurgeResult mobResult =
+                    plugin.getEntityOptimizerEngine().purgeMobs(cfg.getWorldGuardRegion());
+            mobsRemoved = mobResult.mobs;
+        }
+
         long elapsed = System.currentTimeMillis() - start;
 
         if (cfg.isAutoCleanupAnnounce()) {
             String msg = plugin.getMessages().get("alert-auto-cleanup-done",
-                    "&a[Очистка] &7Автоматическая очистка завершена! Удалено предметов: &e{items}&7, выгружено чанков: &e{chunks}&7 (&e{ms}мс&7).",
+                    "&a[Очистка] &7Автоматическая очистка завершена! Удалено предметов: &e{items}&7, мобов: &e{mobs}&7, выгружено чанков: &e{chunks}&7 (&e{ms}мс&7).",
                     "{items}", String.valueOf(result.items),
+                    "{mobs}", String.valueOf(mobsRemoved),
                     "{chunks}", String.valueOf(unloadedChunks),
                     "{ms}", String.valueOf(elapsed));
             Bukkit.broadcastMessage(FormatUtils.colorize(plugin.getMessages().getPrefix() + msg));

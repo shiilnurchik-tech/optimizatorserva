@@ -120,10 +120,65 @@ public class ConfigManager {
     private boolean autoTasksEnabled;
     private int autoCleanupIntervalMinutes;
     private boolean autoCleanupAnnounce;
+    private boolean autoCleanupMobsEnabled;
+    private String worldGuardRegion;
 
     // Vehicle Protector
     private boolean vehicleProtectorEnabled;
     private int maxVehiclesPerBlock;
+
+    // Mob Lag Machine Protector
+    private boolean mobLagMachineEnabled;
+    private boolean spawnerCapEnabled;
+    private int maxSpawnersPerChunk;
+    private boolean hotspotRemoveEnabled;
+    private int hotspotMobThreshold;
+    private boolean aggressiveDespawnEnabled;
+    private double despawnDistance;
+    private boolean protectNamedMobs;
+    private boolean protectTameable;
+    private boolean protectLeashed;
+
+    // Anti-Cheat
+    private boolean antiCheatEnabled;
+    private boolean antiCheatNotify;
+    private boolean itemSpamEnabled;
+    private int itemDropPerSecond;
+    private int itemDropWindowMs;
+    private String itemSpamMessage;
+    private boolean projectileSpamEnabled;
+    private int projectilePerTick;
+    private int projectileWindowMs;
+    private String projectileSpamMessage;
+    private boolean actionRateLimitEnabled;
+    private int actionPerSecond;
+    private int actionWindowMs;
+    private String actionRateMessage;
+
+    // Chunk Protector
+    private boolean chunkProtectorEnabled;
+    private boolean loadThrottleEnabled;
+    private int maxChunkLoadsPerSecond;
+    private boolean chunkThrottleNotify;
+    private boolean priorityLoaderEnabled;
+    private int preloadRadius;
+    private int preloadBatchPerTick;
+    private boolean forceLoadProtectorEnabled;
+    private boolean unloadFarForceLoaded;
+    private int farForceLoadedChunks;
+
+    // Client Optimizer
+    private boolean clientOptimizerEnabled;
+    private boolean clientOptimizerNotify;
+    private int latencyThresholdMs;
+    private double latencyTpsThreshold;
+    private boolean useTpsFallback;
+    private boolean particleDisablerEnabled;
+    private int particleReduceViewDistance;
+    private boolean particleSendPluginMessage;
+    private boolean effectsOptimizerEnabled;
+    private int effectsReduceViewDistance;
+    private boolean effectsSendPluginMessage;
 
     public ConfigManager(OptimizatorPlugin plugin) {
         this.plugin = plugin;
@@ -253,11 +308,66 @@ public class ConfigManager {
         // Auto Tasks
         autoTasksEnabled = config.getBoolean("auto-tasks.enabled", true);
         autoCleanupIntervalMinutes = Math.max(1, config.getInt("auto-tasks.cleanup-interval-minutes", 15));
-        autoCleanupAnnounce = config.getBoolean("auto-tasks.announce-warnings", true);
+        autoCleanupAnnounce = config.getBoolean("auto-tasks.announce-warnings", false);
+        autoCleanupMobsEnabled = config.getBoolean("auto-tasks.cleanup-mobs", true);
+        worldGuardRegion = config.getString("auto-tasks.worldguard-region", "global");
 
         // Vehicle Protector
         vehicleProtectorEnabled = config.getBoolean("vehicle-protector.enabled", true);
         maxVehiclesPerBlock = Math.max(1, config.getInt("vehicle-protector.max-vehicles-per-block", 3));
+
+        // Mob Lag Machine Protector
+        mobLagMachineEnabled = config.getBoolean("mob-lag-machine.enabled", true);
+        spawnerCapEnabled = config.getBoolean("mob-lag-machine.spawner-cap.enabled", true);
+        maxSpawnersPerChunk = Math.max(1, config.getInt("mob-lag-machine.spawner-cap.max-spawners-per-chunk", 12));
+        hotspotRemoveEnabled = config.getBoolean("mob-lag-machine.hotspot.remove-excess", true);
+        hotspotMobThreshold = Math.max(1, config.getInt("mob-lag-machine.hotspot.mob-threshold", 80));
+        aggressiveDespawnEnabled = config.getBoolean("mob-lag-machine.despawn.enabled", true);
+        despawnDistance = Math.max(16.0, config.getDouble("mob-lag-machine.despawn.distance", 96.0));
+        protectNamedMobs = config.getBoolean("mob-lag-machine.protect-named-mobs", true);
+        protectTameable = config.getBoolean("mob-lag-machine.protect-tameable", true);
+        protectLeashed = config.getBoolean("mob-lag-machine.protect-leashed", true);
+
+        // Anti-Cheat
+        antiCheatEnabled = config.getBoolean("anti-cheat.enabled", true);
+        antiCheatNotify = config.getBoolean("anti-cheat.notify-player", true);
+        itemSpamEnabled = config.getBoolean("anti-cheat.item-spam.enabled", true);
+        itemDropPerSecond = Math.max(1, config.getInt("anti-cheat.item-spam.per-second", 20));
+        itemDropWindowMs = Math.max(200, config.getInt("anti-cheat.item-spam.window-ms", 1000));
+        itemSpamMessage = config.getString("anti-cheat.item-spam.message-key", "alert-item-spam");
+        projectileSpamEnabled = config.getBoolean("anti-cheat.projectile-spam.enabled", true);
+        projectilePerTick = Math.max(1, config.getInt("anti-cheat.projectile-spam.per-tick", 6));
+        projectileWindowMs = Math.max(200, config.getInt("anti-cheat.projectile-spam.window-ms", 500));
+        projectileSpamMessage = config.getString("anti-cheat.projectile-spam.message-key", "alert-projectile-spam");
+        actionRateLimitEnabled = config.getBoolean("anti-cheat.action-rate.enabled", true);
+        actionPerSecond = Math.max(1, config.getInt("anti-cheat.action-rate.per-second", 60));
+        actionWindowMs = Math.max(200, config.getInt("anti-cheat.action-rate.window-ms", 1000));
+        actionRateMessage = config.getString("anti-cheat.action-rate.message-key", "alert-action-rate");
+
+        // Chunk Protector
+        chunkProtectorEnabled = config.getBoolean("chunk-protector.enabled", true);
+        loadThrottleEnabled = config.getBoolean("chunk-protector.load-throttle.enabled", true);
+        maxChunkLoadsPerSecond = Math.max(2, config.getInt("chunk-protector.load-throttle.max-loads-per-second", 40));
+        chunkThrottleNotify = config.getBoolean("chunk-protector.load-throttle.notify-player", true);
+        priorityLoaderEnabled = config.getBoolean("chunk-protector.priority-loader.enabled", true);
+        preloadRadius = Math.max(1, config.getInt("chunk-protector.priority-loader.radius", 2));
+        preloadBatchPerTick = Math.max(1, config.getInt("chunk-protector.priority-loader.batch-per-tick", 4));
+        forceLoadProtectorEnabled = config.getBoolean("chunk-protector.force-load-protector.enabled", true);
+        unloadFarForceLoaded = config.getBoolean("chunk-protector.force-load-protector.unload-far", true);
+        farForceLoadedChunks = Math.max(1, config.getInt("chunk-protector.force-load-protector.far-chunks", 4));
+
+        // Client Optimizer
+        clientOptimizerEnabled = config.getBoolean("client-optimizer.enabled", true);
+        clientOptimizerNotify = config.getBoolean("client-optimizer.notify-player", true);
+        latencyThresholdMs = Math.max(50, config.getInt("client-optimizer.player-lag.latency-threshold-ms", 250));
+        latencyTpsThreshold = config.getDouble("client-optimizer.player-lag.tps-threshold", 16.0);
+        useTpsFallback = config.getBoolean("client-optimizer.player-lag.use-tps-fallback", true);
+        particleDisablerEnabled = config.getBoolean("client-optimizer.particle-disabler.enabled", true);
+        particleReduceViewDistance = Math.max(2, config.getInt("client-optimizer.particle-disabler.reduce-view-distance", 2));
+        particleSendPluginMessage = config.getBoolean("client-optimizer.particle-disabler.send-plugin-message", true);
+        effectsOptimizerEnabled = config.getBoolean("client-optimizer.effects-optimizer.enabled", true);
+        effectsReduceViewDistance = Math.max(2, config.getInt("client-optimizer.effects-optimizer.reduce-view-distance", 2));
+        effectsSendPluginMessage = config.getBoolean("client-optimizer.effects-optimizer.send-plugin-message", true);
     }
 
     // Getters and dynamic setters for toggling
@@ -365,8 +475,67 @@ public class ConfigManager {
     public void setAutoTasksEnabled(boolean v) { this.autoTasksEnabled = v; }
     public int getAutoCleanupIntervalMinutes() { return autoCleanupIntervalMinutes; }
     public boolean isAutoCleanupAnnounce() { return autoCleanupAnnounce; }
+    public boolean isAutoCleanupMobsEnabled() { return autoCleanupMobsEnabled; }
+    public String getWorldGuardRegion() { return worldGuardRegion; }
 
     public boolean isVehicleProtectorEnabled() { return vehicleProtectorEnabled; }
     public void setVehicleProtectorEnabled(boolean v) { this.vehicleProtectorEnabled = v; }
     public int getMaxVehiclesPerBlock() { return maxVehiclesPerBlock; }
+
+    // Mob Lag Machine Protector
+    public boolean isMobLagMachineEnabled() { return mobLagMachineEnabled; }
+    public void setMobLagMachineEnabled(boolean v) { this.mobLagMachineEnabled = v; }
+    public boolean isSpawnerCapEnabled() { return spawnerCapEnabled; }
+    public int getMaxSpawnersPerChunk() { return maxSpawnersPerChunk; }
+    public boolean isHotspotRemoveEnabled() { return hotspotRemoveEnabled; }
+    public int getHotspotMobThreshold() { return hotspotMobThreshold; }
+    public boolean isAggressiveDespawnEnabled() { return aggressiveDespawnEnabled; }
+    public double getDespawnDistance() { return despawnDistance; }
+    public boolean isProtectNamedMobs() { return protectNamedMobs; }
+    public boolean isProtectTameable() { return protectTameable; }
+    public boolean isProtectLeashed() { return protectLeashed; }
+
+    // Anti-Cheat
+    public boolean isAntiCheatEnabled() { return antiCheatEnabled; }
+    public void setAntiCheatEnabled(boolean v) { this.antiCheatEnabled = v; }
+    public boolean isAntiCheatNotify() { return antiCheatNotify; }
+    public boolean isItemSpamEnabled() { return itemSpamEnabled; }
+    public int getItemDropPerSecond() { return itemDropPerSecond; }
+    public int getItemDropWindowMs() { return itemDropWindowMs; }
+    public String getItemSpamMessage() { return itemSpamMessage; }
+    public boolean isProjectileSpamEnabled() { return projectileSpamEnabled; }
+    public int getProjectilePerTick() { return projectilePerTick; }
+    public int getProjectileWindowMs() { return projectileWindowMs; }
+    public String getProjectileSpamMessage() { return projectileSpamMessage; }
+    public boolean isActionRateLimitEnabled() { return actionRateLimitEnabled; }
+    public int getActionPerSecond() { return actionPerSecond; }
+    public int getActionWindowMs() { return actionWindowMs; }
+    public String getActionRateMessage() { return actionRateMessage; }
+
+    // Chunk Protector
+    public boolean isChunkProtectorEnabled() { return chunkProtectorEnabled; }
+    public void setChunkProtectorEnabled(boolean v) { this.chunkProtectorEnabled = v; }
+    public boolean isLoadThrottleEnabled() { return loadThrottleEnabled; }
+    public int getMaxChunkLoadsPerSecond() { return maxChunkLoadsPerSecond; }
+    public boolean isChunkThrottleNotify() { return chunkThrottleNotify; }
+    public boolean isPriorityLoaderEnabled() { return priorityLoaderEnabled; }
+    public int getPreloadRadius() { return preloadRadius; }
+    public int getPreloadBatchPerTick() { return preloadBatchPerTick; }
+    public boolean isForceLoadProtectorEnabled() { return forceLoadProtectorEnabled; }
+    public boolean isUnloadFarForceLoaded() { return unloadFarForceLoaded; }
+    public int getFarForceLoadedChunks() { return farForceLoadedChunks; }
+
+    // Client Optimizer
+    public boolean isClientOptimizerEnabled() { return clientOptimizerEnabled; }
+    public void setClientOptimizerEnabled(boolean v) { this.clientOptimizerEnabled = v; }
+    public boolean isClientOptimizerNotify() { return clientOptimizerNotify; }
+    public int getLatencyThresholdMs() { return latencyThresholdMs; }
+    public double getLatencyTpsThreshold() { return latencyTpsThreshold; }
+    public boolean isUseTpsFallback() { return useTpsFallback; }
+    public boolean isParticleDisablerEnabled() { return particleDisablerEnabled; }
+    public int getParticleReduceViewDistance() { return particleReduceViewDistance; }
+    public boolean isParticleSendPluginMessage() { return particleSendPluginMessage; }
+    public boolean isEffectsOptimizerEnabled() { return effectsOptimizerEnabled; }
+    public int getEffectsReduceViewDistance() { return effectsReduceViewDistance; }
+    public boolean isEffectsSendPluginMessage() { return effectsSendPluginMessage; }
 }

@@ -287,6 +287,38 @@ public class EntityOptimizerEngine {
         return new PurgeResult(itemsRemoved + mobsRemoved + projectilesRemoved, itemsRemoved, mobsRemoved, projectilesRemoved);
     }
 
+    /**
+     * Очистка мобов (только Mob: мобы и животные, без NPC и голограмм).
+     * Мобов удаляются только в регионе WorldGuard с указанным именем (по умолчанию "global").
+     * Голограмммы (ArmorStand) и NPC с именами не удаляются.
+     */
+    public PurgeResult purgeMobs(String worldGuardRegion) {
+        int mobsRemoved = 0;
+
+        for (World world : Bukkit.getWorlds()) {
+            for (Entity entity : world.getEntities()) {
+                // Защита: игроки, NPC с именами, голограмммы (ArmorStand) не удаляются
+                if (entity instanceof Player) continue;
+                if (entity instanceof ArmorStand) continue; // Голограмммы
+                if (entity.getCustomName() != null || entity.isCustomNameVisible()) continue; // NPC/именованные
+                if (entity instanceof Tameable tameable && tameable.isTamed()) continue; // Питомцы
+
+                // Только настоящие моб (Monster/Animals/Mob), не предметы и не снаряды
+                if (!(entity instanceof Mob)) continue;
+
+                // Проверяем принадлежность к региону WorldGuard
+                if (!ru.optimizator.server.utils.WorldGuardUtils.isInRegion(entity.getLocation(), worldGuardRegion)) {
+                    continue;
+                }
+
+                entity.remove();
+                mobsRemoved++;
+            }
+        }
+
+        return new PurgeResult(mobsRemoved, 0, mobsRemoved, 0);
+    }
+
     public static class PurgeResult {
         public final int total;
         public final int items;
